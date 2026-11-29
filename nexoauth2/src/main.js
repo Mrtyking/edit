@@ -7,6 +7,7 @@ import { APP, LAYERS, setImages, toWin } from './app.js';
 import { C, E, clamp, lerp, prog, hash, rr, rgba, font, sora, txt, spaced, ICON, logo, wordmark, setLogo } from './lib.js';
 import { btn } from './ui.js';
 import { searchDraw, SW, SH } from './search.js';
+import { IW, IH, IT, drawLockupPanel, drawPromptPanel, createIntroRig, INTRO_KEYS } from './intro.js';
 
 const Q = new URLSearchParams(location.search);
 const W = 1920, H = 1080, PX = +(Q.get('scale') || 1), SUB = +(Q.get('sub') || 4);
@@ -75,10 +76,15 @@ const bgWord = { w: 3800, h: 800, tex: 1, draw(ctx, t) {
 const wordP = new Panel(bgWord, { pos: [0, 1.4, -22], margin: 0, dyn: [TL.search.pill - 0.1, WIN_END], vis: [TL.search.pill - 0.1, WIN_END + 0.2] }); wordP.group.scale.setScalar(1.75);
 // the opening search bar, floating in the studio before the window exists (panel point (u,v) = world ((u-550)/100, (350-v)/100))
 const searchP = new Panel({ w: SW, h: SH, tex: 2, draw: searchDraw }, { dyn: [TL.search.pill - 0.05, TL.win.in[1]], vis: [TL.search.pill - 0.05, TL.win.in[1]], margin: 40 });
+// cinema intro panels (lockup + ultra-crisp 2.5x dark-glass prompt UI) & HDR WebGL eclipse/comet/aurora rig
+const lockupP = new Panel({ w: IW, h: IH, tex: 2, draw: drawLockupPanel }, { pos: [0, 0, 0], margin: 0, dyn: [0, IT.peelEnd + 0.2], vis: [0, IT.peelEnd + 0.2] });
+const promptP = new Panel({ w: IW, h: IH, tex: 2.5, draw: drawPromptPanel }, { pos: [0, 0, 0], margin: 0, dyn: [IT.boxRise[0] - 0.06, IT.bam + 0.08], vis: [IT.boxRise[0] - 0.06, IT.bam + 0.08] });
 
 // pieces that lift out of the page: { def, at:[x,y] page coords (centre), t:[in,out], z, s, spread }
 const LIFT = LAYERS.map(L => { const p = new Panel(L.def, { dyn: [L.t[0] - 0.2, L.t[1] + 0.2], vis: [L.t[0] - 0.05, L.t[1] + 0.05], margin: 40 }); p.cfg = { z: 1.6, s: 1, spread: [0, 0], ...L }; return p; });
-const PANELS = [appP, wordP, searchP, ...LIFT];
+const PANELS = [appP, wordP, searchP, lockupP, promptP, ...LIFT];
+const introRig = createIntroRig(scene, lockupP, promptP);
+introRig.bgMat.uniforms.uRes.value.set(RW, RH);
 scene.updateMatrixWorld(true);
 
 // ---------------------------------------------------------------- light and particles
@@ -142,8 +148,9 @@ function herm(keys, t, f) {
 const noise = (t, s) => Math.sin(t * 1.3 + s) * 0.6 + Math.sin(t * 2.7 + s * 2.1) * 0.3 + Math.sin(t * 5.1 + s * 3.3) * 0.1;
 let FOCUS = 20, APER = 6;
 function setCamera(t) {
-  const p = herm(KEYS, t, k => k.p), l = herm(KEYS, t, k => k.l), [fov, ap] = herm(KEYS, t, k => [k.fov, k.ap]);
-  const sh = 0.025 + 0.16 * kick(t); camera.position.set(p[0] + noise(t, 1) * sh, p[1] + noise(t, 2) * sh, p[2]);
+  const ks = t < IT.bam ? INTRO_KEYS : KEYS;
+  const p = herm(ks, t, k => k.p), l = herm(ks, t, k => k.l), [fov, ap] = herm(ks, t, k => [k.fov, k.ap]);
+  const sh = (t < IT.bam ? 0.007 : 0.025) + 0.14 * kick(t); camera.position.set(p[0] + noise(t, 1) * sh, p[1] + noise(t, 2) * sh, p[2]);
   camera.lookAt(l[0] + noise(t, 3) * sh * 1.5, l[1] + noise(t, 4) * sh * 1.5, l[2]);
   camera.fov = fov; camera.updateProjectionMatrix();
   FOCUS = Math.hypot(l[0] - p[0], l[1] - p[1], l[2] - p[2]); APER = ap;
@@ -152,14 +159,21 @@ function setCamera(t) {
 // ---------------------------------------------------------------- world animation (per sub-frame)
 function animate(t) {
   const on = E.outExpo(prog(t, TL.win.in[0], TL.win.in[1])), off = 1 - E.inOut(prog(t, TL.pricing[0] - 0.2, TL.pricing[0] + 0.6));
+  const studioOn = prog(t, IT.bam, IT.bam + 0.45);
   appP.opacity = on * off; appP.group.position.set(0, 0, (1 - on) * -6); appP.group.rotation.set((1 - on) * 0.25, (1 - on) * -0.35, 0);
   const D = darkAt(t);
-  refl.material.uniforms.uA.value = on * off * (1 + 0.9 * D); floor.material.uniforms.uA.value = on * (0.4 + 0.6 * off) * (1 + 0.6 * D); pmat.uniforms.uA.value = D * (0.35 + 0.65 * on);
+  refl.material.uniforms.uA.value = on * off * (1 + 0.9 * D); floor.material.uniforms.uA.value = on * (0.4 + 0.6 * off) * (1 + 0.6 * D); pmat.uniforms.uA.value = studioOn * D * (0.35 + 0.65 * on);
   wordP.opacity = prog(t, TL.search.pill, TL.search.pill + 0.8) * off * 0.9;
   { const S = TL.search, a = E.outBack(prog(t, S.pill, S.pill + 0.7), 1.25), ex = E.inOut(prog(t, S.open + 0.08, S.open + 0.62)), mo = Math.sin(Math.PI * prog(t, S.morph[0], S.card + 0.45));
     searchP.group.position.set(0, 0, ex * 3.4); searchP.group.rotation.set((1 - clamp(a)) * -1.0 + 0.2 * mo, 0.1 * mo - (1 - clamp(a)) * 0.25, 0); searchP.group.scale.setScalar(0.86 + 0.14 * a);
     searchP.opacity = clamp(prog(t, S.pill, S.pill + 0.3)) * (1 - ex); }
-  LIGHTS.forEach((s, i) => { s.material.opacity = s.base * lerp(on, 3.2, D) * (0.9 + 0.12 * Math.sin(t * 1.7 + i * 2)); });
+  // Intro 3D panels
+  lockupP.opacity = t <= IT.peelEnd + 0.16 ? 1 : 0;
+  { const pIn = E.outQuint(prog(t, IT.boxRise[0], IT.boxRise[1])), pOut = E.in(prog(t, IT.bam - 0.05, IT.bam + 0.03));
+    promptP.group.position.set(0, (1 - pIn) * -1.75, 0);
+    promptP.group.rotation.set((1 - pIn) * 0.08, 0, 0);
+    promptP.opacity = clamp(pIn * 1.45) * (1 - pOut); }
+  LIGHTS.forEach((s, i) => { s.material.opacity = studioOn * s.base * lerp(on, 3.2, D) * (0.9 + 0.12 * Math.sin(t * 1.7 + i * 2)); });
   pmat.uniforms.uTime.value = t;
   scene.updateMatrixWorld();
   for (const L of LIFT) {
@@ -195,108 +209,16 @@ function lit(x, draw, glow = 0.6, r = 24, soft = 0) {   // soft: extra blur of t
   x.filter = B(soft); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.drawImage(LYR, 0, 0, 1920, 1080); x.restore();
 }
 const after = (t, a, k) => t < a ? 0 : Math.exp(-(t - a) * k);
-// impacts of the opening: they shake the camera and split the colours for an instant
-const kick = t => { const I = TL.intro; return 0.25 * after(t, I.hit, 9) + 0.6 * after(t, I.zoom[1], 10) + 0.55 * after(t, I.burst, 10) + 0.9 * after(t, I.bam, 11); };
-const ASK = 'I need secure verification for my Discord.', ASK_RED = [7, 13];   // "secure" in red
+// impacts of the opening: subtle lens chromatic pulse on key beats + crisp punch on BAM
+const kick = t => 0.18 * after(t, 0.32, 10) + 0.24 * after(t, IT.holdEnd, 9) + 0.32 * after(t, IT.sendClick, 10) + 0.9 * after(t, IT.bam, 11);
 function drawIntro(x, t) {
-  const I = TL.intro; if (t >= I.bam + 0.45) return;
-  const CX = 960, CY = 470, W1 = 'NexOAuth2';
-  x.save();
-  { const k = kick(t) * 7; x.translate(Math.sin(t * 91) * k, Math.cos(t * 77) * k * 0.7); }   // the frame jolts on each impact
-  // warm light behind everything, breathing with every event
-  const amb = (1 - prog(t, I.bam - 0.08, I.bam + 0.02)) * (0.3 * prog(t, I.spark[0], I.hit) + 0.9 * after(t, I.hit, 3) + 0.25 * (t > I.hit && t < I.burst ? 1 : 0) + 0.7 * Math.sin(Math.PI * prog(t, I.pulse[0], I.burst)) + 0.8 * after(t, I.burst, 4) + 0.22 * prog(t, I.ask[0], I.ask[0] + 0.6));
-  { const g = x.createRadialGradient(CX, CY + 60, 0, CX, CY + 60, 980); g.addColorStop(0, `rgba(255,46,56,${0.16 * amb})`); g.addColorStop(0.5, `rgba(255,40,50,${0.05 * amb})`); g.addColorStop(1, 'rgba(255,40,50,0)'); x.fillStyle = g; x.fillRect(0, 0, 1920, 1080); }
-
-  // ---- 1. a spark streaks in from the lower left and lands in the centre
-  if (t >= I.spark[0] && t < I.hit + 0.06) lit(x, c => {
-    const u = E.in(prog(t, I.spark[0], I.hit)), B = v => { const w = 1 - v; return [w * w * 250 + 2 * w * v * 520 + v * v * CX, w * w * 1010 + 2 * w * v * 380 + v * v * CY]; };
-    c.globalCompositeOperation = 'lighter';
-    for (let k = 26; k >= 0; k--) { const v = u - k * 0.011; if (v < 0) continue; const [px, py] = B(v), f = 1 - k / 27; c.beginPath(); c.arc(px, py, 1.2 + 5 * f * f, 0, 7); c.fillStyle = `rgba(255,${Math.round(90 + 150 * f * f)},${Math.round(80 + 150 * f * f)},${0.85 * f})`; c.fill(); }
-    const [hx, hy] = B(u); c.beginPath(); c.arc(hx, hy, 7, 0, 7); c.fillStyle = '#FFFFFF'; c.fill();
-  }, 1.6, 18);
-
-  // ---- 2. the spark floods the whole screen with light: it opens from the centre to both edges and drains away, and the mark is left behind
-  const h = t - I.hit;
-  if (h >= 0 && h < 1.2) lit(x, c => {
-    c.globalCompositeOperation = 'lighter';
-    const f = Math.exp(-h * 2.6) * clamp(h / 0.05); c.fillStyle = `rgba(255,70,80,${0.16 * f})`; c.fillRect(0, 0, 1920, 1080);
-    const o = E.outExpo(prog(h, 0, 0.9)), a = 0.0, bw = 420 + 600 * o;
-    for (const d of [-1, 1]) { const sx = CX + d * o * 1300, g = c.createLinearGradient(sx - bw, 0, sx + bw, 0);
-      g.addColorStop(0, 'rgba(255,140,140,0)'); g.addColorStop(0.5, `rgba(255,150,150,${a})`); g.addColorStop(1, 'rgba(255,140,140,0)'); c.fillStyle = g; c.fillRect(sx - bw, 0, 2 * bw, 1080); }
-    const L = Math.exp(-h * 1.6), lg = c.createRadialGradient(CX, CY, 0, CX, CY, 420); lg.addColorStop(0, `rgba(255,150,150,${0.5 * L})`); lg.addColorStop(0.45, `rgba(255,70,80,${0.18 * L})`); lg.addColorStop(1, 'rgba(255,60,60,0)'); c.fillStyle = lg; c.fillRect(CX - 420, CY - 420, 840, 840);
-  }, 0.6, 30);
-
-  // ---- 3. the mark rises out of the background into focus, holds, then zooms through the screen → the lockup is there at once
-  //         (mark + "NexOAuth2"), a pulse of light, then it collapses into a point
-  if (h >= 0 && t < I.burst + 0.02) {
-    const [Z0, Z1] = I.zoom, pulse = Math.sin(Math.PI * prog(t, I.pulse[0], I.pulse[1] + 0.06)), col = E.in(prog(t, I.burst - 0.14, I.burst));
-    if (t < Z1) {
-      const e = E.outQuint(prog(h, 0, 0.7)), z = E.inExpo(prog(t, Z0, Z1)), sc = lerp(0.3, 1, e) * (1 + 13 * z), bl = (1 - e) * 22 + z * 14, al = clamp(e * 1.4) * (1 - prog(z, 0.55, 1));
-      lit(x, c => {
-        c.globalAlpha = al; if (bl > 0.3) c.filter = `blur(${bl.toFixed(1)}px)`;
-        c.translate(CX, CY); c.scale(sc, sc); c.translate(-CX, -CY); logo(c, CX, CY, 300, { glow: 0.5 + 0.6 * e });
-      }, 0.45 + 0.6 * z, 24);
-    } else {
-      sora(x, 104, 700); const ww = x.measureText(W1).width, LW = 150 * 552 / 640, gap = 32, left = CX - (LW + gap + ww) / 2;
-      const p = E.outExpo(prog(t, Z1, Z1 + 0.35)), sc = lerp(1.35, 1, p) + 0.035 * pulse, exposure = Math.max(0.7 * (1 - p), 0.5 * pulse, col);
-      lit(x, c => {
-        c.globalAlpha = clamp(p * 1.5); if (p < 1) c.filter = `blur(${((1 - p) * 12).toFixed(1)}px)`;
-        c.translate(CX, CY); c.scale(sc * (1 - 0.96 * col), sc * (1 - 0.55 * col)); c.translate(-CX, -CY);
-        logo(c, left + LW / 2, CY, 150, { glow: 0.8 });
-        if (exposure > 0.01) { c.save(); c.filter = (p < 1 ? `blur(${((1 - p) * 12).toFixed(1)}px) ` : '') + 'brightness(0) invert(1)'; c.globalAlpha = exposure; logo(c, left + LW / 2, CY, 150, {}); c.restore(); }
-        sora(c, 104, 700); c.textBaseline = 'middle'; c.textAlign = 'left'; const w1 = c.measureText('NexO').width;
-        c.fillStyle = mixHex('#F5F5F7', '#FFFFFF', exposure); c.fillText('NexO', left + LW + gap, CY + 4);
-        c.fillStyle = mixHex('#FF2D2D', '#FFFFFF', exposure * 0.9); c.fillText('Auth2', left + LW + gap + w1, CY + 4);
-      }, 0.5 + 1.4 * (1 - p) + 0.9 * pulse + 2 * col, 24);
-    }
+  if (t < IT.bam - 0.06 || t >= IT.bam + 0.50) return;
+  // Optical crimson-to-white studio flash bridging the dark OLED intro into the floating studio search
+  const fl = Math.min(1, (t - IT.bam + 0.04) / 0.04) * Math.exp(-Math.max(0, t - IT.bam - 0.05) * 7.2);
+  if (fl > 0.002) {
+    x.fillStyle = `rgba(255,255,255,${fl})`;
+    x.fillRect(-20, -20, 1960, 1120);
   }
-
-  // ---- 4. burst: the point explodes into curved trails of light
-  const bt = t - I.burst;
-  if (bt >= 0 && bt < 0.8) lit(x, c => {
-    c.globalCompositeOperation = 'lighter';
-    const f = Math.exp(-bt * 9), g = c.createRadialGradient(CX, CY, 0, CX, CY, 260); g.addColorStop(0, `rgba(255,255,255,${f})`); g.addColorStop(0.3, `rgba(255,120,120,${0.5 * f})`); g.addColorStop(1, 'rgba(255,60,60,0)'); c.fillStyle = g; c.fillRect(CX - 260, CY - 260, 520, 520);
-    for (let i = 0; i < 12; i++) {
-      const a0 = i / 12 * Math.PI * 2 + hash(i + 40) * 0.5, curl = (hash(i + 7) - 0.5) * 2.6, R = 420 + 520 * hash(i + 3), al = clamp(1 - bt / 0.8);
-      c.beginPath(); for (let k = 0; k <= 12; k++) { const pk = E.outExpo(Math.min(1, bt / 0.75)) - k * 0.028; if (pk <= 0) break; const an = a0 + curl * pk, r = R * pk, px = CX + Math.cos(an) * r * 1.2, py = CY + Math.sin(an) * r * 0.75; k ? c.lineTo(px, py) : c.moveTo(px, py); }
-      c.strokeStyle = `rgba(255,${100 + Math.round(90 * hash(i + 1))},${110 + Math.round(60 * hash(i + 5))},${al})`; c.lineWidth = 2.6 * al + 0.6; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke();
-    }
-  }, 1.4, 20);
-
-  // ---- 5. the question is typed, then "Hmm…" (thinking shimmer), then bam: it all punches past the camera
-  if (t >= I.ask[0]) {
-    const bam = E.in(prog(t, I.bam - 0.16, I.bam + 0.02)), fade = 1 - bam;   // it rushes at the camera and is gone on the flash
-    if (fade > 0) {
-      x.save(); x.translate(960, 530); x.scale(1 + 0.9 * bam, 1 + 0.9 * bam); x.translate(-960, -530);
-      const n = ASK.length, [a, b] = I.ask, ty = 500, up = E.inOut(prog(t, I.hmm[0] - 0.1, I.hmm[0] + 0.35));
-      lit(x, c => {
-        c.globalAlpha = fade; sora(c, 66, 600); c.textBaseline = 'middle'; c.textAlign = 'left'; const full = c.measureText(ASK).width, x0 = 960 - full / 2, y = ty - 26 * up;
-        let lastX = x0;
-        for (let i = 0; i < n; i++) {
-          const ti = a + (i + 0.5) * (b - a) / n, p = E.out(prog(t, ti, ti + 0.16)); if (p <= 0) break;
-          const px = x0 + c.measureText(ASK.slice(0, i)).width, red = i >= ASK_RED[0] && i < ASK_RED[1];
-          c.save(); c.globalAlpha = fade * p; if (p < 1) c.filter = `blur(${((1 - p) * 9).toFixed(1)}px)`;
-          if (red) { const g = c.createLinearGradient(0, y - 34, 0, y + 30); g.addColorStop(0, '#FF6A6A'); g.addColorStop(1, '#E8121E'); c.fillStyle = g; } else c.fillStyle = '#F5F5F7';
-          c.fillText(ASK[i], px, y + (1 - p) * 8); c.restore(); lastX = px + c.measureText(ASK[i]).width;
-        }
-        const typing = t < b + 0.05, on = typing || Math.floor((t - b) / 0.45) % 2 === 0;   // red caret: solid while typing, then it blinks
-        if (on && t < I.bam - 0.1) { c.fillStyle = '#FF2D2D'; c.fillRect(lastX + 6, y - 35, 4, 68); }
-        // "Hmm…" with a light sweeping through it
-        if (t >= I.hmm[0]) {
-          const H = 'Hmm…'; sora(c, 48, 600); const hw = c.measureText(H).width, hx = 960 - hw / 2, hy = 594 - 8 * up + 10 * (1 - up);
-          const sw = hx - 120 + ((t - I.hmm[0]) * 1.15 % 1) * (hw + 240), g = c.createLinearGradient(sw - 120, 0, sw + 120, 0);
-          g.addColorStop(0, '#8E8E93'); g.addColorStop(0.5, '#FFFFFF'); g.addColorStop(1, '#8E8E93');
-          [...H].forEach((ch, i) => { const t0 = I.hmm[0] + (i < 3 ? i * 0.1 : 0.38), p = E.out(prog(t, t0, t0 + 0.2)); if (p <= 0) return;
-            c.save(); c.globalAlpha = fade * p; if (p < 1) c.filter = `blur(${((1 - p) * 8).toFixed(1)}px)`; c.fillStyle = g; c.fillText(ch, hx + c.measureText(H.slice(0, i)).width, hy + (1 - p) * 8); c.restore(); });
-        }
-      }, 0.32 + 0.25 * after(t, I.ask[0], 2), 18, bam * 14);
-      x.restore();
-    }
-    // the white light of the studio switches on with a flash
-    const fl = t < I.bam - 0.03 ? 0 : Math.min(1, (t - I.bam + 0.03) / 0.03) * Math.exp(-Math.max(0, t - I.bam - 0.06) * 7);
-    if (fl > 0.002) { x.fillStyle = `rgba(255,255,255,${fl})`; x.fillRect(-20, -20, 1960, 1120); }
-  }
-  x.restore();
 }
 function drawOverlay(t) {
   const x = octx; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, RW, RH); x.setTransform(PX, 0, 0, PX, 0, 0);
@@ -443,19 +365,24 @@ function renderSub(t, jx, jy, seed) {
   for (const p of PANELS) p.group.visible = true;
   setCamera(t); camera.setViewOffset(RW, RH, jx, jy, RW, RH); animate(t); scene.updateMatrixWorld();
   for (const p of PANELS) { p.group.visible = t >= p.vis[0] && t <= p.vis[1] && p.opacity > 0.002; if (p.group.visible) { p.mat.color.setScalar(p.opacity); p.mat.opacity = p.opacity; p.dmesh.visible = p.opacity > 0.5; } }
-  const D = darkAt(t); bgP.u.uDark.value = D;
-  renderer.setRenderTarget(rtScene); renderer.clear(); renderer.autoClear = false; renderer.render(bgP.s, fsCam); renderer.render(scene, camera); renderer.autoClear = true;
+  const D = darkAt(t), inIntro = 1 - prog(t, IT.bam - 0.04, IT.bam + 0.06); bgP.u.uDark.value = D;
+  introRig.updateSubFrame(t, camera);
+  renderer.setRenderTarget(rtScene); renderer.clear(); renderer.autoClear = false;
+  if (t < IT.bam - 0.04) { renderer.render(introRig.bgScene, fsCam); }
+  else if (t < IT.bam + 0.08) { renderer.render(bgP.s, fsCam); renderer.render(introRig.bgScene, fsCam); }
+  else { renderer.render(bgP.s, fsCam); }
+  renderer.render(scene, camera); renderer.autoClear = true;
   copyP.u.tSrc.value = rtScene.texture; copyP.u.uTx.value.set(1 / RW, 1 / RH); run(copyP, rtHalf);
   copyP.u.tSrc.value = rtHalf.texture; copyP.u.uTx.value.set(2 / RW, 2 / RH); run(copyP, rtQ);
   const apQ = APER * (RH / 4) / 1080, maxQ = 11 * (RH / 4) / 540;
   dofP.u.uFocus.value = FOCUS; dofP.u.uAp.value = apQ; dofP.u.uMax.value = maxQ; dofP.u.tColor.value = rtQ.texture; run(dofP, rtDof);
-  brightP.u.tSrc.value = rtHalf.texture; brightP.u.uTx.value.set(2 / RW, 2 / RH); brightP.u.uTh.value = lerp(0.93, 0.6, D); run(brightP, BL[0].d);
+  brightP.u.tSrc.value = rtHalf.texture; brightP.u.uTx.value.set(2 / RW, 2 / RH); brightP.u.uTh.value = lerp(lerp(0.93, 0.6, D), 0.50, inIntro); run(brightP, BL[0].d);
   for (let i = 1; i < BL.length; i++) { downP.u.tSrc.value = BL[i - 1].d.texture; downP.u.uTx.value.set(1 / BL[i - 1].d.width, 1 / BL[i - 1].d.height); run(downP, BL[i].d); }
   for (let i = BL.length - 2; i >= 0; i--) { upP.u.tSrc.value = (i === BL.length - 2 ? BL[i + 1].d : BL[i + 1].u).texture; upP.u.tAdd.value = BL[i].d.texture; upP.u.uTx.value.set(1 / BL[i + 1].d.width, 1 / BL[i + 1].d.height); run(upP, BL[i].u); }
   finalP.u.uFocus.value = FOCUS; finalP.u.uAp.value = apQ; finalP.u.uMax.value = maxQ; finalP.u.uSeed.value = seed;
-  finalP.u.uCA.value = 0.004 + 0.022 * kick(t); finalP.u.uWorld.value = 1; finalP.u.uBloom.value = lerp(0.12, 0.34, D); finalP.u.uVig.value = lerp(0.1, 0.34, D);
-  { const f = lerp(0.961, 0.012, D); finalP.u.uFadeC.value.set(f, f, f + 0.008 * (1 - D)); }
-  finalP.u.uFade.value = E.inOut(prog(t, 0, 0.5)) * (1 - E.inOut(prog(t, DUR - 0.9, DUR - 0.05)));
+  finalP.u.uCA.value = 0.004 + 0.022 * kick(t); finalP.u.uWorld.value = 1; finalP.u.uBloom.value = lerp(lerp(0.12, 0.34, D), 0.40, inIntro); finalP.u.uVig.value = lerp(lerp(0.1, 0.34, D), 0.06, inIntro);
+  { const f = t < 2.0 ? 0.0 : lerp(0.961, 0.012, D); finalP.u.uFadeC.value.set(f, f, f + (t < 2.0 ? 0 : 0.008 * (1 - D))); }
+  finalP.u.uFade.value = E.inOut(prog(t, 0, 0.32)) * (1 - E.inOut(prog(t, DUR - 0.9, DUR - 0.05)));
   run(finalP, rtFinal);
   accP.u.uW.value = 1 / SUB; renderer.setRenderTarget(rtAcc); renderer.autoClear = false; renderer.render(accP.s, fsCam); renderer.autoClear = true;
 }
