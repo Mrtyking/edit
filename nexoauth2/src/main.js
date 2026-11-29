@@ -7,7 +7,7 @@ import { APP, LAYERS, setImages, toWin } from './app.js';
 import { C, E, clamp, lerp, prog, hash, rr, rgba, font, sora, txt, spaced, ICON, logo, wordmark, setLogo } from './lib.js';
 import { btn } from './ui.js';
 import { searchDraw, SW, SH } from './search.js';
-import { IW, IH, IT, drawLockupPanel, drawPromptPanel, createIntroRig, INTRO_KEYS } from './intro.js';
+import { IW, IH, IT, drawLockupPanel, drawPromptPanel, createIntroRig, getIntroCameraKeys } from './intro.js';
 
 const Q = new URLSearchParams(location.search);
 const W = 1920, H = 1080, PX = +(Q.get('scale') || 1), SUB = +(Q.get('sub') || 4);
@@ -76,9 +76,9 @@ const bgWord = { w: 3800, h: 800, tex: 1, draw(ctx, t) {
 const wordP = new Panel(bgWord, { pos: [0, 1.4, -22], margin: 0, dyn: [TL.search.pill - 0.1, WIN_END], vis: [TL.search.pill - 0.1, WIN_END + 0.2] }); wordP.group.scale.setScalar(1.75);
 // the opening search bar, floating in the studio before the window exists (panel point (u,v) = world ((u-550)/100, (350-v)/100))
 const searchP = new Panel({ w: SW, h: SH, tex: 2, draw: searchDraw }, { dyn: [TL.search.pill - 0.05, TL.win.in[1]], vis: [TL.search.pill - 0.05, TL.win.in[1]], margin: 40 });
-// cinema intro panels (lockup + ultra-crisp 2.5x dark-glass prompt UI) & HDR WebGL eclipse/comet/aurora rig
-const lockupP = new Panel({ w: IW, h: IH, tex: 2, draw: drawLockupPanel }, { pos: [0, 0, 0], margin: 0, dyn: [0, IT.peelEnd + 0.2], vis: [0, IT.peelEnd + 0.2] });
-const promptP = new Panel({ w: IW, h: IH, tex: 2.5, draw: drawPromptPanel }, { pos: [0, 0, 0], margin: 0, dyn: [IT.boxRise[0] - 0.06, IT.bam + 0.08], vis: [IT.boxRise[0] - 0.06, IT.bam + 0.08] });
+// cinema intro panels (lockup + molten pills, and 3x ultra-sharp macro rim-lit dark-glass prompt UI) & fluted glass shader rig
+const lockupP = new Panel({ w: IW, h: IH, tex: 2, draw: drawLockupPanel }, { pos: [0, 0, 0], margin: 0, dyn: [0, IT.whipMacro + 0.02], vis: [0, IT.whipMacro - 0.001] });
+const promptP = new Panel({ w: IW, h: IH, tex: 3, draw: drawPromptPanel }, { pos: [0, 0, 0], margin: 0, dyn: [IT.whipMacro - 0.02, IT.bam + 0.08], vis: [IT.whipMacro, IT.bam + 0.08] });
 
 // pieces that lift out of the page: { def, at:[x,y] page coords (centre), t:[in,out], z, s, spread }
 const LIFT = LAYERS.map(L => { const p = new Panel(L.def, { dyn: [L.t[0] - 0.2, L.t[1] + 0.2], vis: [L.t[0] - 0.05, L.t[1] + 0.05], margin: 40 }); p.cfg = { z: 1.6, s: 1, spread: [0, 0], ...L }; return p; });
@@ -148,9 +148,9 @@ function herm(keys, t, f) {
 const noise = (t, s) => Math.sin(t * 1.3 + s) * 0.6 + Math.sin(t * 2.7 + s * 2.1) * 0.3 + Math.sin(t * 5.1 + s * 3.3) * 0.1;
 let FOCUS = 20, APER = 6;
 function setCamera(t) {
-  const ks = t < IT.bam ? INTRO_KEYS : KEYS;
+  const ks = t < IT.bam ? getIntroCameraKeys(t) : KEYS;
   const p = herm(ks, t, k => k.p), l = herm(ks, t, k => k.l), [fov, ap] = herm(ks, t, k => [k.fov, k.ap]);
-  const sh = (t < IT.bam ? 0.007 : 0.025) + 0.14 * kick(t); camera.position.set(p[0] + noise(t, 1) * sh, p[1] + noise(t, 2) * sh, p[2]);
+  const sh = (t < IT.bam ? 0.006 : 0.025) + 0.14 * kick(t); camera.position.set(p[0] + noise(t, 1) * sh, p[1] + noise(t, 2) * sh, p[2]);
   camera.lookAt(l[0] + noise(t, 3) * sh * 1.5, l[1] + noise(t, 4) * sh * 1.5, l[2]);
   camera.fov = fov; camera.updateProjectionMatrix();
   FOCUS = Math.hypot(l[0] - p[0], l[1] - p[1], l[2] - p[2]); APER = ap;
@@ -168,11 +168,11 @@ function animate(t) {
     searchP.group.position.set(0, 0, ex * 3.4); searchP.group.rotation.set((1 - clamp(a)) * -1.0 + 0.2 * mo, 0.1 * mo - (1 - clamp(a)) * 0.25, 0); searchP.group.scale.setScalar(0.86 + 0.14 * a);
     searchP.opacity = clamp(prog(t, S.pill, S.pill + 0.3)) * (1 - ex); }
   // Intro 3D panels
-  lockupP.opacity = t <= IT.peelEnd + 0.16 ? 1 : 0;
-  { const pIn = E.outQuint(prog(t, IT.boxRise[0], IT.boxRise[1])), pOut = E.in(prog(t, IT.bam - 0.05, IT.bam + 0.03));
-    promptP.group.position.set(0, (1 - pIn) * -1.75, 0);
-    promptP.group.rotation.set((1 - pIn) * 0.08, 0, 0);
-    promptP.opacity = clamp(pIn * 1.45) * (1 - pOut); }
+  lockupP.opacity = t < IT.whipMacro ? 1 : 0;
+  { const pOut = E.in(prog(t, IT.bam - 0.05, IT.bam + 0.03));
+    promptP.group.position.set(0, 0, 0);
+    promptP.group.rotation.set(0, 0, 0);
+    promptP.opacity = t >= IT.whipMacro ? (1 - pOut) : 0; }
   LIGHTS.forEach((s, i) => { s.material.opacity = studioOn * s.base * lerp(on, 3.2, D) * (0.9 + 0.12 * Math.sin(t * 1.7 + i * 2)); });
   pmat.uniforms.uTime.value = t;
   scene.updateMatrixWorld();
@@ -209,8 +209,8 @@ function lit(x, draw, glow = 0.6, r = 24, soft = 0) {   // soft: extra blur of t
   x.filter = B(soft); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.drawImage(LYR, 0, 0, 1920, 1080); x.restore();
 }
 const after = (t, a, k) => t < a ? 0 : Math.exp(-(t - a) * k);
-// impacts of the opening: subtle lens chromatic pulse on key beats + crisp punch on BAM
-const kick = t => 0.18 * after(t, 0.32, 10) + 0.24 * after(t, IT.holdEnd, 9) + 0.32 * after(t, IT.sendClick, 10) + 0.9 * after(t, IT.bam, 11);
+// impacts of the opening: subtle lens chromatic pulse on key beats + crisp punch on whip & BAM
+const kick = t => 0.16 * after(t, 0.46, 11) + 0.22 * after(t, IT.pillClick, 10) + 0.38 * after(t, IT.whipMacro, 12) + 0.30 * after(t, IT.sendClick, 10) + 0.9 * after(t, IT.bam, 11);
 function drawIntro(x, t) {
   if (t < IT.bam - 0.06 || t >= IT.bam + 0.50) return;
   // Optical crimson-to-white studio flash bridging the dark OLED intro into the floating studio search
