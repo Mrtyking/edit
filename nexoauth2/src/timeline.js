@@ -1,6 +1,13 @@
 // Every timing of the NexOAuth2 promo, in seconds of the final video. Picture (src/*.js) and sound (audio.py) both read these.
 export const FPS = 60, DUR = 91.0;
 
+// Final cut: the old floating-search sequence (5.20 s – 9.60 s) is removed. The new intro ends on
+// "Verification, Reimagined." and cuts straight into the product window at 9.60 s. Source timings for
+// picture (src/*.js) and sound (audio.py) stay untouched; the renderer skips this range and the mix is cut.
+export const CUT = { a: 5.20, b: 9.60 };
+export const OUT_DUR = DUR - (CUT.b - CUT.a);
+export const srcTime = t => t < CUT.a ? t : t + (CUT.b - CUT.a);
+
 // scenes shown inside the browser window, in order: [key, start, end]
 export const SCENES = [
   ['landing', 9.6, 13.0], ['signup', 13.0, 17.3], ['dash0', 17.3, 18.9], ['bots', 18.9, 27.0],
@@ -12,12 +19,11 @@ export const SCENES = [
 export const sceneAt = t => { for (let i = SCENES.length - 1; i >= 0; i--) if (t >= SCENES[i][1]) return SCENES[i]; return SCENES[0]; };
 
 export const TL = {
-  // opening, graphite: a spark lands → the mark rises out of the background → zooms through the screen → the lockup is there at once → it bursts into sparks →
-  // a question is typed ("I need secure verification for my Discord.") → "Hmm…" → bam: white light and the search bar slams in
+  // legacy opening cues still read by audio.py; the picture now ends its intro on "Verification, Reimagined." and cuts at CUT.a
   intro: { spark: [0.2, 0.68], hit: 0.68, zoom: [1.45, 1.78], pulse: [2.1, 2.42], burst: 2.5, ask: [2.9, 4.2], hmm: [4.45, 5.1], bam: 5.42 },
-  // the opening search: a floating bar (no browser yet) → typed → suggestion clicked → folds into the result card → Open
+  // legacy floating-search timings: skipped by CUT, kept so old audio cues and scene timing can still be resolved
   search: { pill: 5.48, field: 6.05, type: [6.35, 7.0], sugg: 7.12, click: 7.85, morph: [7.95, 8.2], card: 8.18, open: 8.8 },
-  win: { in: [8.92, 9.62] },                       // the browser window arrives with the site
+  win: { in: [9.56, 10.22] },                      // the browser window flies in smoothly right at the 9.60s cut
   landing: { hero: 9.65, mock: 10.5, lift: [11.0, 12.3], click: 12.55 },
   signup: { name: [13.35, 13.75], ws: [13.8, 14.2], mail: [14.25, 14.8], pass: [14.85, 15.15], pass2: [15.2, 15.5], agree: 15.75, cf: [15.8, 16.25], create: 16.65, busy: [16.7, 17.2] },
   dash0: { bots: 18.55 },
@@ -65,7 +71,7 @@ export const CAPS = [
   { t: [79.3, 82.1], k: 'BOT TRANSFER', a: 'Hand a bot over with everything it has.' },
 ];
 // giant word drifting behind the window, per chapter
-export const WORDS = [[5.7, 'SEARCH'], [9.6, 'START'], [18.9, 'BOTS'], [27.0, 'DESIGN'], [35.4, 'EMBEDS'], [42.8, 'LOGS'], [47.8, 'VERIFY'], [58.8, 'MEMBERS'],
+export const WORDS = [[9.6, 'START'], [18.9, 'BOTS'], [27.0, 'DESIGN'], [35.4, 'EMBEDS'], [42.8, 'LOGS'], [47.8, 'VERIFY'], [58.8, 'MEMBERS'],
   [63.4, 'SECURITY'], [66.4, 'WORLD'], [69.8, 'TRACE'], [73.0, 'INSIGHT'], [76.8, 'TOOLS'], [79.2, 'TRANSFER']];
 
 // studio light per chapter, Apple-style: 0 = white studio, 1 = graphite (charcoal black). Each change crossfades over 0.8 s,
