@@ -1,1 +1,1 @@
-1 dic 2026 - v14.0: intro 3D estilo Apple (cápsula Dynamic Island de titanio + anillo de verificación + tipografía plateada sin caja de IA ni rayas de fondo), barra blanca de búsqueda nexoauth2 restaurada (5.42–9.60 s) y mezcla maestra completa de 91.0 s en inglés con MONTAGEM ALQUIMIA
+1 dic 2026 - v15.0: revelado del logo idéntico a la referencia (Trim Paths vectorial bidireccional desde abajo-izquierda, silueta neón hueca + media luna blanca brillante + desplazamiento dinámico al centro y desenfoque óptico al revelar NexOAuth2 + enfriado desde el centro en las pills)

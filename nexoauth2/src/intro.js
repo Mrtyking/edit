@@ -13,14 +13,15 @@ import { DEMO, serverIcon, okCircle, checkMark } from './ui.js';
 export const IW = 1920, IH = 1080;
 
 export const IT = {
-  trace: [0.08, 0.54],       // pixel-exact silhouette neon trace of the NexOAuth2 emblem
-  solidEmblem: [0.40, 0.66], // neon silhouette ignites into solid metallic NexOAuth2 mark
-  leadSpark: [0.38, 0.56],   // subtle vertical luminous edge right before "NexOAuth2"
-  wordIn: [0.46, 0.96],      // smooth left-to-right luminous reveal of "NexOAuth2"
-  splitStart: 1.22,          // 5 incandescent pills expand between [Emblem] and "NexOAuth2"
-  splitSpan: [1.22, 1.84],   // row expands pushing [Emblem] left & "NexOAuth2" right off-screen
-  pillCool: 1.78,            // molten bars cool into sleek rim-lit frosted glass pills
-  handIn: [1.96, 2.42],      // crisp white hand pointer rises onto center "Verify" pill
+  trace: [0.18, 0.54],       // bi-directional Trim Paths neon trace from bottom-left (7:30) meeting at top-right (1:30)
+  solidEmblem: [0.57, 0.84], // hollow neon outline holds cleanly, then fills smoothly into solid NexOAuth2 emblem
+  leadSpark: [0.37, 0.63],   // soft ghost crescent -> bright glowing white '(' morphing into 'N'
+  wordIn: [0.56, 0.98],      // blurred-edge optical focus wipe of "NexOAuth2" while lockup glides left
+  lockSlide: [0.36, 0.98],   // entire [Emblem + Wordmark] glides smoothly from center to balanced lockup
+  splitStart: 1.24,          // 5 incandescent pills expand between [Emblem] and "NexOAuth2"
+  splitSpan: [1.24, 1.84],   // row expands pushing [Emblem] left & "NexOAuth2" right off-screen
+  pillCool: 1.78,            // molten bars cool CENTER-OUT into sleek rim-lit frosted glass pills
+  handIn: [1.98, 2.42],      // crisp white hand pointer rises onto center "Verify" pill
   pillClick: 2.46,           // hand clicks "Verify" → warm crimson-amber ignition wave
   whipMacro: 2.82,           // smooth Apple-style 3D cut to Titanium Dynamic Capsule!
   ringLock: 3.38,            // Apple-Pay style concentric security ring snaps to ✓ Verified
@@ -69,154 +70,120 @@ function drawHandCursor(ctx, x, y, prs = 0, alpha = 1) {
 }
 
 // ============================================================================
-// Pixel-Exact Official Emblem Silhouette Edge Extractor & Conic Neon Trace
-//   Uses the real official NexOAuth2 emblem (6 beveled hex bars + N2 monogram)
-//   so the glowing neon trace matches 100% of the real logo geometry!
+// Exact Vector Trim-Paths Contours of Official NexOAuth2 Emblem (552×640 space)
+//   Replicates @mythiqmotion's exact After Effects Trim Paths reveal:
+//   - Starts at bottom-left (7:30) with two glowing tips racing CW and CCW
+//   - Draws all 6 beveled hexagon bars + all 3 inner N2 shapes as crisp closed
+//     vector neon loops, meeting & closing at top-right (1:30) at t = 0.53s
+//   - Holds the hollow glowing neon outline briefly before filling solid!
 // ============================================================================
-let EDGE_CACHE = null;
-let SWEEP_BUF = null;
+const LOGO_SHAPES = [
+  // Clockwise wave from bottom-left (7:30 -> 9:00 -> 10:30 -> 1:30):
+  { t0: 0.00, t1: 0.36, pts: [[268, 634], [14, 468], [76, 424], [268, 535], [268, 634]] },                                   // BL bar
+  { t0: 0.14, t1: 0.52, pts: [[4, 449], [4, 165], [68, 203], [68, 412], [4, 449]] },                                         // L bar
+  { t0: 0.18, t1: 0.60, pts: [[95, 405], [95, 205], [136, 178], [246, 304], [206, 332], [150, 265], [150, 438], [95, 405]] },// Inner N
+  { t0: 0.36, t1: 0.76, pts: [[16, 150], [267, 4], [267, 81], [75, 192], [16, 150]] },                                       // TL bar
 
-function ensureLogoEdgeCache() {
-  if (EDGE_CACHE) return EDGE_CACHE;
-  const S = 360, C0 = S / 2, H2 = LK.logoH * 2;
+  // Counter-clockwise wave from bottom-left (7:00 -> 4:30 -> center -> 3:00 -> 1:30):
+  { t0: 0.03, t1: 0.40, pts: [[284, 634], [538, 468], [476, 424], [284, 535], [284, 634]] },                                 // BR bar
+  { t0: 0.20, t1: 0.72, pts: [                                                                                               // Inner 2
+    [276, 512], [178, 452], [182, 404], [212, 360], [284, 302], [302, 272], [290, 246], [264, 242],
+    [242, 264], [212, 234], [252, 207], [298, 210], [335, 235], [348, 274], [336, 316], [294, 356],
+    [230, 418], [342, 418], [373, 448], [276, 512],
+  ] },
+  { t0: 0.30, t1: 0.68, pts: [[548, 449], [548, 165], [484, 203], [484, 412], [548, 449]] },                                 // R bar
+  { t0: 0.44, t1: 0.88, pts: [                                                                                               // Inner Bracket
+    [398, 440], [312, 372], [350, 342], [394, 376], [394, 232], [276, 162], [196, 208],
+    [158, 165], [276, 114], [455, 205], [455, 405], [398, 440],
+  ] },
 
-  // Render crisp 2x official logo onto solid canvas
-  const solid = document.createElement('canvas');
-  solid.width = solid.height = S;
-  const sctx = solid.getContext('2d');
-  logo(sctx, C0, C0, H2, { glow: 0 });
-
-  // Verify logo image was loaded (non-empty center/ring alpha)
-  const imgData = sctx.getImageData(0, 0, S, S);
-  const src = imgData.data;
-  let hasPixels = false;
-  for (let i = 3; i < src.length; i += 64) {
-    if (src[i] > 10) { hasPixels = true; break; }
+  // Final closing bar at top-right (1:30) where both waves meet & close the emblem!
+  { t0: 0.62, t1: 1.00, pts: [[285, 4], [536, 150], [477, 192], [285, 81], [285, 4]] },                                      // TR bar
+].map(sh => {
+  const segs = [];
+  let total = 0;
+  for (let i = 0; i < sh.pts.length - 1; i++) {
+    const [x0, y0] = sh.pts[i], [x1, y1] = sh.pts[i + 1];
+    const len = Math.hypot(x1 - x0, y1 - y0);
+    segs.push({ x0, y0, x1, y1, len });
+    total += len;
   }
-  if (!hasPixels) return null;
+  return { ...sh, segs, total };
+});
 
-  // Multi-channel Sobel edge detector across (R, G, B, A) of official assets/logo.png:
-  // Captures outer hex perimeter + all 6 beveled red bar inner edges + official N2 monogram strokes!
-  const mask = document.createElement('canvas');
-  mask.width = mask.height = S;
-  const mctx = mask.getContext('2d');
-  const outImg = mctx.createImageData(S, S);
-  const dst = outImg.data;
-
-  const sig = (x, y) => {
-    const idx = (y * S + x) * 4;
-    const a = src[idx + 3] / 255;
-    // Weight red channel & luminance strongly so both red-bar gaps and metallic N2 bevels pop cleanly
-    return (src[idx] * 1.35 + src[idx + 1] * 0.65 + src[idx + 2] * 0.65) * a + a * 140;
-  };
-
-  for (let y = 2; y < S - 2; y++) {
-    for (let x = 2; x < S - 2; x++) {
-      const gx =
-        -sig(x - 1, y - 1) + sig(x + 1, y - 1)
-        - 2 * sig(x - 1, y) + 2 * sig(x + 1, y)
-        - sig(x - 1, y + 1) + sig(x + 1, y + 1);
-      const gy =
-        -sig(x - 1, y - 1) - 2 * sig(x, y - 1) - sig(x + 1, y - 1)
-        + sig(x - 1, y + 1) + 2 * sig(x, y + 1) + sig(x + 1, y + 1);
-      const mag = Math.hypot(gx, gy);
-      const edgeA = Math.pow(clamp((mag - 245) / 360), 1.35);
-      if (edgeA > 0.03) {
-        const o = (y * S + x) * 4;
-        dst[o] = 255;
-        dst[o + 1] = 255;
-        dst[o + 2] = 255;
-        dst[o + 3] = Math.round(edgeA * 255);
+function strokeTrimmedShapes(ctx, traceP) {
+  for (const sh of LOGO_SHAPES) {
+    const u = E.inOut(prog(traceP, sh.t0, sh.t1));
+    if (u <= 0.004) continue;
+    let rem = u * sh.total;
+    ctx.beginPath();
+    ctx.moveTo(sh.segs[0].x0, sh.segs[0].y0);
+    for (const seg of sh.segs) {
+      if (rem <= 0) break;
+      if (rem >= seg.len) {
+        ctx.lineTo(seg.x1, seg.y1);
+        rem -= seg.len;
+      } else {
+        const f = rem / seg.len;
+        ctx.lineTo(lerp(seg.x0, seg.x1, f), lerp(seg.y0, seg.y1, f));
+        rem = 0;
       }
     }
+    ctx.stroke();
   }
-  mctx.putImageData(outImg, 0, 0);
-
-  // Layer 1: Razor-crisp fiery neon orange-crimson filament (interiors stay dark like @mythiqmotion!)
-  const core = document.createElement('canvas');
-  core.width = core.height = S;
-  const cctx = core.getContext('2d');
-  cctx.drawImage(mask, 0, 0);
-  cctx.globalCompositeOperation = 'source-in';
-  const cg = cctx.createLinearGradient(0, C0 - H2 * 0.55, S, C0 + H2 * 0.55);
-  cg.addColorStop(0, '#FFD4A6');
-  cg.addColorStop(0.45, '#FF6A24');
-  cg.addColorStop(1, '#EE2816');
-  cctx.fillStyle = cg;
-  cctx.fillRect(0, 0, S, S);
-
-  // Layer 2: Subtle crimson-orange outer glow (controlled intensity so lines never blow out)
-  const halo = document.createElement('canvas');
-  halo.width = halo.height = S;
-  const hctx = halo.getContext('2d');
-  hctx.filter = 'blur(5px)';
-  hctx.globalAlpha = 0.65;
-  hctx.drawImage(core, 0, 0);
-  hctx.filter = 'none';
-
-  SWEEP_BUF = document.createElement('canvas');
-  SWEEP_BUF.width = SWEEP_BUF.height = S;
-  EDGE_CACHE = { S, C0, H2, solid, core, halo };
-  return EDGE_CACHE;
 }
 
-function drawExactEmblemTrace(ctx, cx, cy, traceP, fadeOut) {
-  const alpha = clamp(traceP * 5.0) * (1 - fadeOut);
-  if (alpha <= 0.005) return;
-  const cache = ensureLogoEdgeCache();
-  if (!cache) return;
+function drawExactEmblemTrace(ctx, cx, cy, h, traceP, fadeOut) {
+  const alpha = clamp(traceP * 6.5) * (1 - fadeOut);
+  if (alpha <= 0.004) return;
 
-  const { S, C0 } = cache;
-  const sb = SWEEP_BUF.getContext('2d');
-  sb.setTransform(1, 0, 0, 1, 0, 0);
-  sb.clearRect(0, 0, S, S);
-
-  // Angular clockwise sweep from top (-90°), opening cleanly like @mythiqmotion 00:00.167–00:00.500
-  const sweepE = E.inOut(clamp(traceP * 1.06));
-  const endAng = -Math.PI / 2 + sweepE * Math.PI * 2.05;
-
-  sb.save();
-  sb.beginPath();
-  sb.moveTo(C0, C0);
-  sb.arc(C0, C0, S * 0.5, -Math.PI / 2 - 0.06, endAng, false);
-  sb.closePath();
-  sb.clip();
-
-  sb.globalCompositeOperation = 'lighter';
-  sb.globalAlpha = 0.95 * alpha;
-  sb.drawImage(cache.halo, 0, 0);
-  sb.globalAlpha = 1.0 * alpha;
-  sb.drawImage(cache.core, 0, 0);
-  sb.restore();
-
-  // Subtle hot filament spark riding the leading edge of the trace
-  if (traceP > 0.02 && traceP < 0.96) {
-    const rSpark = LK.logoH * 0.88;
-    const sx = C0 + Math.cos(endAng) * rSpark;
-    const sy = C0 + Math.sin(endAng) * rSpark;
-    const spA = Math.sin(clamp(traceP) * Math.PI) * alpha;
-    const g = sb.createRadialGradient(sx, sy, 0, sx, sy, 34);
-    g.addColorStop(0, `rgba(255, 250, 235, ${0.95 * spA})`);
-    g.addColorStop(0.35, `rgba(255, 115, 38, ${0.55 * spA})`);
-    g.addColorStop(1, 'rgba(255, 40, 15, 0)');
-    sb.globalCompositeOperation = 'lighter';
-    sb.fillStyle = g;
-    sb.fillRect(sx - 36, sy - 36, 72, 72);
-  }
-
+  const scale = h / 640;
   ctx.save();
+  // Match lib.js logo() center alignment (LC = 275, 313 inside 552×640)
+  ctx.translate(cx - 275 * scale, cy - 313 * scale);
+  ctx.scale(scale, scale);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
   ctx.globalCompositeOperation = 'lighter';
-  ctx.drawImage(SWEEP_BUF, cx - S / 4, cy - S / 4, S / 2, S / 2);
+
+  // Pass 1: Rich HDR crimson-orange neon bloom aura (catches HalfFloat bloom like @mythiqmotion!)
+  ctx.save();
+  ctx.shadowColor = `rgba(255, 72, 18, ${0.95 * alpha})`;
+  ctx.shadowBlur = 28;
+  ctx.strokeStyle = `rgba(255, 72, 20, ${0.62 * alpha})`;
+  ctx.lineWidth = 16.0;
+  strokeTrimmedShapes(ctx, traceP);
+  ctx.restore();
+
+  // Pass 2: Vibrant fiery orange-red neon body
+  ctx.save();
+  ctx.shadowColor = `rgba(255, 110, 32, ${0.90 * alpha})`;
+  ctx.shadowBlur = 12;
+  ctx.strokeStyle = `rgba(255, 114, 36, ${0.96 * alpha})`;
+  ctx.lineWidth = 8.6;
+  strokeTrimmedShapes(ctx, traceP);
+  ctx.restore();
+
+  // Pass 3: Hot incandescent amber-white filament core
+  ctx.save();
+  ctx.strokeStyle = `rgba(255, 238, 202, ${0.98 * alpha})`;
+  ctx.lineWidth = 3.4;
+  strokeTrimmedShapes(ctx, traceP);
+  ctx.restore();
+
   ctx.restore();
 }
 
 // ============================================================================
-// ACT 1 & ACT 2 PANEL (0.06s – 2.82s):
-//   Silhouette Neon Trace → "NexOAuth2" Wipe → 5 Molten Pills Split → Hand Click!
+// ACT 1 & ACT 2 PANEL (0.14s – 2.82s):
+//   Trim-Paths Neon Trace → Hollow Hold → Solid Fill + Glowing '(' Crescent
+//   + Dynamic Center-to-Left Lockup Slide + Soft-Focus Wipe → 5 Molten Pills!
 // ============================================================================
 let WORD_BUF = null;
+let WORD_BLUR_BUF = null;
+
 export function drawLockupPanel(ctx, t) {
-  if (t < 0.05 || t >= IT.whipMacro) return;
+  if (t < 0.14 || t >= IT.whipMacro) return;
 
   sora(ctx, LK.fontSize, 700);
   const fullWord = 'NexOAuth2';
@@ -225,64 +192,80 @@ export function drawLockupPanel(ctx, t) {
   const baseTotal = lw + LK.gap + ww;
   const baseLeft = 960 - baseTotal / 2;
 
-  // 5-pill row expands between [Emblem] and "NexOAuth2", pushing both cleanly off-screen
+  // Dynamic lockup centering (0.20s..0.98s): starts centered on the emblem alone (~918),
+  // then smoothly glides left as '(' and "NexOAuth2" unfold so the visible lockup is ALWAYS balanced!
+  const slideP = E.inOut(prog(t, IT.lockSlide[0], IT.lockSlide[1]));
+  const startEmblemCX = 922;
+  const lockedEmblemCX = baseLeft + lw * 0.5;
+  const preSplitEmblemCX = lerp(startEmblemCX, lockedEmblemCX, slideP);
+  const preSplitWordLeftX = preSplitEmblemCX + lw * 0.5 + LK.gap;
+
+  // Act 2 (1.24s+): 5-pill row expands between [Emblem] and "NexOAuth2", pushing both cleanly off-screen
   const splitP = E.outQuint(prog(t, IT.splitSpan[0], IT.splitSpan[1]));
   const fullRowW = PILL_ITEMS.length * PILL_W + (PILL_ITEMS.length - 1) * PILL_GAP; // 1368 px
   const gapExpand = splitP * (fullRowW + 640);
 
-  const emblemCX = lerp(baseLeft + lw * 0.5, 960 - gapExpand * 0.5 - lw * 0.6, splitP);
-  const wordLeftX = lerp(baseLeft + lw + LK.gap, 960 + gapExpand * 0.5 + 24, splitP);
+  const emblemCX = lerp(preSplitEmblemCX, 960 - gapExpand * 0.5 - lw * 0.6, splitP);
+  const wordLeftX = lerp(preSplitWordLeftX, 960 + gapExpand * 0.5 + 24, splitP);
   const gapLeft = emblemCX + lw * 0.5 + 22;
   const gapRight = wordLeftX - 22;
 
-  // ---- 1. Official Emblem: Exact Silhouette Neon Trace (0.08s..0.54s) → Solid Metallic Emblem
+  // ---- 1. Official Emblem: Trim-Paths Neon Trace (0.18s..0.54s) → Hollow Hold → Solid Fill (0.57s..0.84s)
   if (emblemCX > -150) {
     const traceP = prog(t, IT.trace[0], IT.trace[1]);
-    const solidP = E.outQuint(prog(t, IT.solidEmblem[0], IT.solidEmblem[1]));
-    if (solidP > 0.01) {
-      const sc = lerp(0.94, 1.0, solidP);
-      ctx.save();
-      ctx.translate(emblemCX, LK.cy);
-      ctx.scale(sc, sc);
-      ctx.translate(-emblemCX, -LK.cy);
+    const solidP = E.inOut(prog(t, IT.solidEmblem[0], IT.solidEmblem[1]));
+    const traceFade = E.inOut(prog(t, IT.solidEmblem[0] + 0.05, IT.solidEmblem[1] + 0.06));
+
+    if (solidP > 0.005) {
       logo(ctx, emblemCX, LK.cy, LK.logoH, {
         glow: 1.05 * solidP,
-        shine: prog(t, 0.62, 1.18),
+        shine: prog(t, 0.72, 1.20),
         alpha: solidP,
       });
+    }
+    if (traceP > 0 && traceFade < 0.995) {
+      drawExactEmblemTrace(ctx, emblemCX, LK.cy, LK.logoH, traceP, traceFade);
+    }
+  }
+
+  // ---- 2. Ghost-to-Bright White Crescent '(' (0.37s..0.63s) Morphing Smoothly Into "NexOAuth2"
+  //         Matches @mythiqmotion 00:00.367 (faint blur) -> 00:00.567 (bright white crescent) -> 00:00.600 (merges into word)!
+  if (t >= IT.leadSpark[0] && t <= IT.leadSpark[1]) {
+    const crGrow = E.inOut(prog(t, IT.leadSpark[0], 0.555));
+    const crOut = E.inOut(prog(t, 0.555, IT.leadSpark[1]));
+    const crA = clamp(crGrow * 1.15) * (1 - crOut);
+    if (crA > 0.008) {
+      const cx = wordLeftX + lerp(16, 6, crOut);
+      const rOuter = lerp(22, 29, crGrow);
+      const belly = lerp(3.5, 8.5, crGrow);
+      const blurPx = lerp(6.0, 0.8, crGrow);
+
+      ctx.save();
+      ctx.globalAlpha *= crA;
+      ctx.filter = blurPx > 1.0 ? `blur(${blurPx.toFixed(1)}px)` : 'none';
+      ctx.shadowColor = 'rgba(255, 255, 255, 0.85)';
+      ctx.shadowBlur = 18 * crGrow;
+      ctx.beginPath();
+      ctx.arc(cx + rOuter, LK.cy, rOuter, Math.PI * 0.58, Math.PI * 1.42);
+      ctx.arc(cx + rOuter + belly, LK.cy, rOuter - 1.0, Math.PI * 1.35, Math.PI * 0.65, true);
+      ctx.closePath();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      ctx.filter = 'none';
       ctx.restore();
     }
-    if (traceP > 0 && solidP < 0.995) {
-      drawExactEmblemTrace(ctx, emblemCX, LK.cy, traceP, E.inOut(solidP));
-    }
   }
 
-  // ---- 2. Delicate Silver-White Crescent Arc Right of Emblem (0.38s..0.55s, matching @mythiqmotion 00:00.417)
-  const spIn = E.outQuint(prog(t, IT.leadSpark[0], IT.leadSpark[0] + 0.10));
-  const spOut = E.inOut(prog(t, IT.wordIn[0] + 0.02, IT.wordIn[0] + 0.16));
-  const spA = spIn * (1 - spOut);
-  if (spA > 0.01) {
-    const cx = wordLeftX + 18;
-    ctx.save();
-    ctx.globalAlpha *= spA * 0.85;
-    ctx.shadowColor = 'rgba(255, 200, 165, 0.65)';
-    ctx.shadowBlur = 12;
-    ctx.beginPath();
-    ctx.arc(cx + 14, LK.cy, 21, Math.PI * 0.66, Math.PI * 1.34);
-    ctx.arc(cx + 19, LK.cy, 20.5, Math.PI * 1.29, Math.PI * 0.71, true);
-    ctx.closePath();
-    ctx.fillStyle = '#F7F3F0';
-    ctx.fill();
-    ctx.restore();
-  }
-
-  // ---- 3. "NexOAuth2" Smooth Feathered Reveal + Warm Leading-Edge Rim (0.46s..0.96s)
-  const wProg = E.outExpo(prog(t, IT.wordIn[0], IT.wordIn[1]));
-  if (wProg > 0.01 && wordLeftX < IW + 80) {
+  // ---- 3. "NexOAuth2" Optical Blur-to-Sharp Wipe (0.56s..0.98s, matching @mythiqmotion 00:00.600–00:00.967!)
+  const wProg = E.outCubic ? E.outCubic(prog(t, IT.wordIn[0], IT.wordIn[1])) : E.out(prog(t, IT.wordIn[0], IT.wordIn[1]));
+  if (wProg > 0.005 && wordLeftX < IW + 80) {
     if (!WORD_BUF) {
       WORD_BUF = document.createElement('canvas');
       WORD_BUF.width = 920;
       WORD_BUF.height = 240;
+      WORD_BLUR_BUF = document.createElement('canvas');
+      WORD_BLUR_BUF.width = 920;
+      WORD_BLUR_BUF.height = 240;
     }
     const wb = WORD_BUF.getContext('2d');
     wb.setTransform(1, 0, 0, 1, 0, 0);
@@ -292,44 +275,61 @@ export function drawLockupPanel(ctx, t) {
     wb.textBaseline = 'middle';
     wb.textAlign = 'left';
     const nexoW = wb.measureText('NexO').width;
-    const slideX = 40 + (1 - wProg) * -22;
+    const slideX = 40;
 
     const gW = wb.createLinearGradient(0, 70, 0, 170);
     gW.addColorStop(0, '#FFFFFF');
-    gW.addColorStop(1, '#E4E2E4');
+    gW.addColorStop(1, '#E6E4E6');
     wb.fillStyle = gW;
     wb.fillText('NexO', slideX, 122);
 
     const gR = wb.createLinearGradient(0, 70, 0, 170);
-    gR.addColorStop(0, '#FF5449');
+    gR.addColorStop(0, '#FF564B');
     gR.addColorStop(1, '#E11924');
     wb.fillStyle = gR;
     wb.fillText('Auth2', slideX + nexoW, 122);
 
-    // Warm incandescent rim right along the moving reveal edge
-    const revX = 40 + (ww + 95) * wProg;
-    if (wProg < 0.97) {
-      wb.globalCompositeOperation = 'source-atop';
-      const eg = wb.createLinearGradient(revX - 75, 0, revX + 18, 0);
-      eg.addColorStop(0, 'rgba(255, 160, 90, 0)');
-      eg.addColorStop(0.68, `rgba(255, 195, 130, ${0.65 * (1 - wProg * 0.5)})`);
-      eg.addColorStop(1, 'rgba(255, 245, 225, 0.95)');
-      wb.fillStyle = eg;
-      wb.fillRect(revX - 80, 40, 105, 160);
+    const revX = 40 + (ww + 75) * wProg;
+
+    // Softly blurred leading-edge glow on the emerging character (just like @mythiqmotion 0.700–0.867!)
+    if (wProg < 0.98) {
+      const bb = WORD_BLUR_BUF.getContext('2d');
+      bb.setTransform(1, 0, 0, 1, 0, 0);
+      bb.clearRect(0, 0, 920, 240);
+      bb.filter = 'blur(7px)';
+      bb.drawImage(WORD_BUF, 0, 0);
+      bb.filter = 'none';
+      bb.globalCompositeOperation = 'destination-in';
+      const bg = bb.createLinearGradient(0, 0, 920, 0);
+      bg.addColorStop(0, 'rgba(0,0,0,0)');
+      bg.addColorStop(clamp((revX - 75) / 920), 'rgba(0,0,0,0)');
+      bg.addColorStop(clamp((revX - 18) / 920), 'rgba(0,0,0,0.95)');
+      bg.addColorStop(clamp((revX + 34) / 920), 'rgba(0,0,0,0)');
+      bg.addColorStop(1, 'rgba(0,0,0,0)');
+      bb.fillStyle = bg;
+      bb.fillRect(0, 0, 920, 240);
+      bb.globalCompositeOperation = 'source-over';
     }
 
-    // Soft feathered reveal wipe from left to right
+    // Sharp core mask trailing slightly behind the soft focus front
     wb.globalCompositeOperation = 'destination-in';
     const mg = wb.createLinearGradient(0, 0, 920, 0);
     mg.addColorStop(0, 'rgba(0,0,0,1)');
-    mg.addColorStop(clamp((revX - 52) / 920), 'rgba(0,0,0,1)');
-    mg.addColorStop(clamp((revX + 18) / 920), 'rgba(0,0,0,0)');
+    mg.addColorStop(clamp((revX - 56) / 920), 'rgba(0,0,0,1)');
+    mg.addColorStop(clamp((revX + 8) / 920), 'rgba(0,0,0,0)');
     mg.addColorStop(1, 'rgba(0,0,0,0)');
     wb.fillStyle = mg;
     wb.fillRect(0, 0, 920, 240);
     wb.globalCompositeOperation = 'source-over';
 
     ctx.drawImage(WORD_BUF, wordLeftX - 40, LK.cy - 120);
+    if (wProg < 0.98) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.85 * (1 - prog(wProg, 0.85, 0.98));
+      ctx.drawImage(WORD_BLUR_BUF, wordLeftX - 40, LK.cy - 120);
+      ctx.restore();
+    }
   }
 
   // ---- 4. Act 2 (1.22s – 2.82s): 5 Molten Incandescent Pills Expand & Cool Into Frosted Glass!
@@ -349,7 +349,9 @@ export function drawLockupPanel(ctx, t) {
       const finalX = rowLeft + i * (PILL_W + PILL_GAP);
       const px = lerp(960 - PILL_W * 0.5 + (i - 2) * 88, finalX, splitP);
 
-      const cool = E.inOut(prog(t, IT.pillCool + i * 0.044, IT.pillCool + 0.32 + i * 0.044));
+      // Center-out cooling (Verify cools first at i=2, then 1&3, then 0&4 — matching @mythiqmotion!)
+      const distFromCenter = Math.abs(i - 2);
+      const cool = E.inOut(prog(t, IT.pillCool + distFromCenter * 0.082, IT.pillCool + 0.30 + distFromCenter * 0.082));
       const heat = 1.0 - cool;
 
       const isHero = i === 2; // "Verify"
@@ -410,19 +412,19 @@ export function drawLockupPanel(ctx, t) {
         ctx.restore();
       }
 
-      // B. Blazing Incandescent Molten Overlay (when heat > 0)
+      // B. Blazing Incandescent Molten Overlay (left-hot white-gold -> burnt orange on right, matching @mythiqmotion!)
       if (heat > 0.005) {
         ctx.save();
         ctx.globalAlpha *= heat;
         ctx.globalCompositeOperation = 'lighter';
-        ctx.shadowColor = 'rgba(255, 106, 24, 0.95)';
-        ctx.shadowBlur = 44 * heat;
+        ctx.shadowColor = 'rgba(255, 108, 22, 0.95)';
+        ctx.shadowBlur = 42 * heat;
         rr(ctx, px, py, PILL_W, PILL_H, 23);
-        const mg = ctx.createLinearGradient(px, py, px + PILL_W, py + PILL_H * 0.6);
-        mg.addColorStop(0, '#FF761B');
-        mg.addColorStop(0.38, '#FFD068');
-        mg.addColorStop(0.75, '#FFFDF2');
-        mg.addColorStop(1, '#FF9A2A');
+        const mg = ctx.createLinearGradient(px, py, px + PILL_W, py);
+        mg.addColorStop(0.00, '#FFFDF2');
+        mg.addColorStop(0.26, '#FFD875');
+        mg.addColorStop(0.68, '#FF8E25');
+        mg.addColorStop(1.00, '#D44812');
         ctx.fillStyle = mg;
         ctx.fill();
         ctx.restore();
