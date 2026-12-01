@@ -22,12 +22,12 @@ export const IT = {
   pillCool: 1.78,            // molten bars cool into sleek rim-lit frosted glass pills
   handIn: [1.96, 2.42],      // crisp white hand pointer rises onto center "Verify" pill
   pillClick: 2.46,           // hand clicks "Verify" → warm crimson-amber ignition wave
-  whipMacro: 2.82,           // hard kinetic 3D whip-cut to macro Discord Verification Gate!
-  checks: [3.04, 3.38, 3.72],// OAuth2 Authorized → Clean Residential IP → Raid/Alt Clear
-  riskLock: 3.94,            // Risk score locks to 0 / 100 · HUMAN
-  roleGrant: 4.18,           // Access Granted · @Verified Discord role assigned!
-  pushOut: 4.92,             // 3D camera punches forward into the 5.20s studio flash
-  bam: 5.20,                 // exact frame boundary matching CUT.a = 5.20s
+  whipMacro: 2.82,           // smooth Apple-style 3D cut to Titanium Dynamic Capsule!
+  ringLock: 3.38,            // Apple-Pay style concentric security ring snaps to ✓ Verified
+  headIn: 3.48,              // brushed-silver Apple Keynote headline rises cleanly
+  pillsIn: 3.72,             // 3 minimal brushed-titanium capability pills glide in
+  pushOut: 5.08,             // 3D camera pushes smoothly into the 5.42s white studio flash
+  bam: 5.42,                 // white studio flash opening onto the floating "nexoauth2" search bar
 };
 
 const LK = { cy: 540, logoH: 124, fontSize: 102, gap: 32 };
@@ -446,343 +446,259 @@ export function drawLockupPanel(ctx, t) {
 }
 
 // ============================================================================
-// ACT 3 PANEL (2.82s – 5.20s):
-//   3D Rim-Lit Discord Server Verification Gate ("Nova Arcade")
-//   Macro top-left close-up → 3 live security signals pass → @Verified Role Granted!
+// ACT 3 PANEL (2.82s – 5.42s):
+//   Ultra-Clean Apple Keynote / Dynamic-Island Brushed Titanium Showcase
+//   - Sculptural smoked-glass & titanium Dynamic Capsule ("Nova Arcade · Discord")
+//   - Apple-Pay concentric verification ring snapping into luminous ✓ Verified
+//   - Brushed silver-white Apple typography: "Every member. Instantly verified."
+//   - Minimalist titanium micro-pills → smooth 3D push into 5.42s white search studio
 // ============================================================================
-const GATE = { x: 490, y: 256, w: 940, h: 568, r: 28 };
-const SIGNAL_ROWS = [
-  {
-    ic: 'discord',
-    icCol: '#5865F2',
-    title: 'Discord OAuth2 Identity',
-    meta: 'Account age: 4 yrs  ·  Verified email',
-    waitTxt: 'Authorizing…',
-    doneTxt: 'Authorized',
-  },
-  {
-    ic: 'radar',
-    icCol: '#FF5E54',
-    title: 'Anti-VPN & Proxy Shield',
-    meta: 'Residential ISP  ·  VPN / Tor: 0 flags',
-    waitTxt: 'Scanning IP…',
-    doneTxt: 'Clean IP',
-  },
-  {
-    ic: 'fingerprint',
-    icCol: '#F5B544',
-    title: 'Alt & Raid Fingerprinting',
-    meta: 'Guild graph & device token isolated',
-    waitTxt: 'Checking…',
-    doneTxt: 'Clear',
-  },
+const APPLE_PILLS = [
+  ['shieldcheck', 'Server-Side OAuth2'],
+  ['radar', 'Anti-VPN & Alt'],
+  ['users', 'Member Recovery'],
 ];
+
+function drawAppleHeadline(ctx, t, cy) {
+  const words = [
+    { text: 'Every', red: false },
+    { text: 'member.', red: false },
+    { text: 'Instantly', red: false },
+    { text: 'verified.', red: true },
+  ];
+  const sz = 78;
+  sora(ctx, sz, 700);
+  ctx.textBaseline = 'alphabetic';
+  ctx.textAlign = 'left';
+
+  const sp = ctx.measureText(' ').width * 0.95;
+  const widths = words.map(w => ctx.measureText(w.text).width);
+  const totalW = widths.reduce((a, b) => a + b, 0) + sp * (words.length - 1);
+  let px = 960 - totalW / 2;
+
+  words.forEach((w, i) => {
+    const p = E.outQuint(prog(t, IT.headIn + i * 0.08, IT.headIn + 0.54 + i * 0.08));
+    if (p <= 0.005) { px += widths[i] + sp; return; }
+
+    ctx.save();
+    const yOff = (1 - p) * 26;
+    ctx.globalAlpha = Math.pow(clamp(p * 1.15), 1.3);
+
+    const g = ctx.createLinearGradient(0, cy - sz * 0.92, 0, cy + 6);
+    if (w.red) {
+      g.addColorStop(0, '#FF6B63');
+      g.addColorStop(0.55, '#FF3B30');
+      g.addColorStop(1, '#D71920');
+    } else {
+      g.addColorStop(0, '#FFFFFF');
+      g.addColorStop(0.62, '#F5F5F7');
+      g.addColorStop(1, '#A1A1AA');
+    }
+    ctx.fillStyle = g;
+    ctx.fillText(w.text, px, cy + yOff);
+    ctx.restore();
+
+    px += widths[i] + sp;
+  });
+}
 
 export function drawPromptPanel(ctx, t) {
   if (t < IT.whipMacro - 0.02 || t > IT.bam + 0.08) return;
 
-  const { x, y, w, h, r } = GATE;
-  const x0 = x + 38, iw = w - 76;
-  const grantP = E.outBack(prog(t, IT.roleGrant, IT.roleGrant + 0.34), 1.35);
-  const greenMix = E.inOut(prog(t, IT.roleGrant - 0.04, IT.roleGrant + 0.28));
+  const capIn = E.outExpo(prog(t, IT.whipMacro, IT.whipMacro + 0.48));
+  const lockP = E.outBack(prog(t, IT.ringLock, IT.ringLock + 0.36), 1.45);
+  const lockMix = E.inOut(prog(t, IT.ringLock - 0.04, IT.ringLock + 0.26));
+  const pulse = t >= IT.ringLock ? Math.exp(-(t - IT.ringLock) * 4.8) : 0;
+
+  // Dynamic Island capsule expands smoothly as verification locks (Apple fluid spring feel)
+  const cw = lerp(650, 770, E.inOut(prog(t, IT.ringLock - 0.08, IT.ringLock + 0.34)));
+  const ch = 128;
+  const cx = 960 - cw / 2;
+  const cy = lerp(520, 562, E.inOut(prog(t, IT.headIn - 0.06, IT.headIn + 0.48)));
+  const r = ch / 2; // true stadium / Dynamic Island capsule
 
   ctx.save();
 
-  // ---- 1. Luxury Rim-Lit Dark Obsidian Glass Card + Outer Halo
+  // ---- 1. Apple Keynote Brushed-Silver Headline Above the Capsule (3.48s+)
+  if (t >= IT.headIn - 0.02) {
+    drawAppleHeadline(ctx, t, 428);
+  }
+
+  // ---- 2. Sculptural Brushed-Titanium & Smoked-Glass Dynamic Capsule
   ctx.save();
-  ctx.shadowColor = greenMix > 0.5
-    ? `rgba(34, 197, 94, ${lerp(0.28, 0.42, greenMix)})`
-    : 'rgba(255, 58, 32, 0.34)';
-  ctx.shadowBlur = 58;
-  ctx.shadowOffsetY = 20;
-  rr(ctx, x, y, w, h, r);
-  const bgG = ctx.createLinearGradient(x, y, x + w * 0.4, y + h);
-  bgG.addColorStop(0, '#161113');
-  bgG.addColorStop(0.45, '#0D0C0E');
-  bgG.addColorStop(1, '#09090B');
-  ctx.fillStyle = bgG;
+  const cScale = lerp(0.90, 1.0, capIn) * (1 + 0.018 * pulse);
+  ctx.translate(960, cy + ch / 2);
+  ctx.scale(cScale, cScale);
+  ctx.translate(-960, -(cy + ch / 2));
+
+  // Soft Apple ambient elevation shadow + subtle emerald/crimson aura
+  ctx.save();
+  ctx.shadowColor = lockMix > 0.5
+    ? `rgba(48, 209, 88, ${0.22 + 0.35 * pulse})`
+    : 'rgba(255, 59, 48, 0.24)';
+  ctx.shadowBlur = 54 + 26 * pulse;
+  ctx.shadowOffsetY = 18;
+  rr(ctx, cx, cy, cw, ch, r);
+  const bodyG = ctx.createLinearGradient(cx, cy, cx, cy + ch);
+  bodyG.addColorStop(0, '#1C1C1E');
+  bodyG.addColorStop(0.45, '#121214');
+  bodyG.addColorStop(1, '#0A0A0C');
+  ctx.fillStyle = bodyG;
   ctx.fill();
   ctx.restore();
 
-  // Subtle internal top-left warm sheen + micro grid inside clipped card
+  // Subtle internal top specular glass reflection (Apple hardware finish)
   ctx.save();
-  rr(ctx, x, y, w, h, r);
+  rr(ctx, cx, cy, cw, ch, r);
   ctx.clip();
+  const topSheen = ctx.createLinearGradient(cx, cy, cx, cy + ch * 0.55);
+  topSheen.addColorStop(0, 'rgba(255, 255, 255, 0.09)');
+  topSheen.addColorStop(1, 'rgba(255, 255, 255, 0.0)');
+  ctx.fillStyle = topSheen;
+  ctx.fillRect(cx, cy, cw, ch * 0.55);
 
-  const topGlow = ctx.createRadialGradient(x + 160, y - 30, 0, x + 160, y - 30, 520);
-  if (greenMix > 0.01) {
-    topGlow.addColorStop(0, `rgba(${Math.round(lerp(255, 42, greenMix))}, ${Math.round(lerp(72, 205, greenMix))}, ${Math.round(lerp(42, 112, greenMix))}, 0.18)`);
+  // Subtle radial glow behind the right-hand Apple-Pay check ring
+  const ringGlow = ctx.createRadialGradient(cx + cw - 74, cy + ch / 2, 0, cx + cw - 74, cy + ch / 2, 165);
+  if (lockMix > 0.01) {
+    ringGlow.addColorStop(0, `rgba(48, 209, 88, ${0.20 * lockMix + 0.18 * pulse})`);
   } else {
-    topGlow.addColorStop(0, 'rgba(255, 72, 42, 0.19)');
+    ringGlow.addColorStop(0, 'rgba(88, 101, 242, 0.20)');
   }
-  topGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-  ctx.fillStyle = topGlow;
-  ctx.fillRect(x, y, w, h);
-
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.025)';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (let gx = x + 48; gx < x + w; gx += 48) { ctx.moveTo(gx, y); ctx.lineTo(gx, y + h); }
-  for (let gy = y + 48; gy < y + h; gy += 48) { ctx.moveTo(x, gy); ctx.lineTo(x + w, gy); }
-  ctx.stroke();
+  ringGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = ringGlow;
+  ctx.fillRect(cx, cy, cw, ch);
   ctx.restore();
 
-  // Luminous multi-stop rim border (crimson-amber → emerald accent on Verified!)
-  rr(ctx, x + 1, y + 1, w - 2, h - 2, r - 1);
-  const rim = ctx.createLinearGradient(x, y, x + w, y + h);
-  const rC0 = greenMix > 0.01
-    ? `rgba(${Math.round(lerp(255, 72, greenMix))}, ${Math.round(lerp(135, 232, greenMix))}, ${Math.round(lerp(82, 142, greenMix))}, 0.82)`
-    : 'rgba(255, 135, 82, 0.82)';
-  const rC1 = greenMix > 0.01
-    ? `rgba(${Math.round(lerp(255, 34, greenMix))}, ${Math.round(lerp(52, 197, greenMix))}, ${Math.round(lerp(42, 94, greenMix))}, 0.28)`
-    : 'rgba(255, 52, 42, 0.26)';
-  rim.addColorStop(0, rC0);
-  rim.addColorStop(0.45, rC1);
-  rim.addColorStop(1, greenMix > 0.01 ? 'rgba(52, 211, 153, 0.52)' : 'rgba(255, 92, 58, 0.45)');
-  ctx.strokeStyle = rim;
-  ctx.lineWidth = 1.8;
+  // Machined Natural-Titanium 1.5px specular border rim
+  rr(ctx, cx + 0.75, cy + 0.75, cw - 1.5, ch - 1.5, r - 0.75);
+  const rimG = ctx.createLinearGradient(cx, cy, cx + cw, cy + ch);
+  rimG.addColorStop(0, 'rgba(255, 255, 255, 0.34)');
+  rimG.addColorStop(0.35, 'rgba(255, 255, 255, 0.10)');
+  rimG.addColorStop(0.75, lockMix > 0.5 ? 'rgba(52, 211, 153, 0.36)' : 'rgba(255, 90, 78, 0.25)');
+  rimG.addColorStop(1, lockMix > 0.5 ? 'rgba(74, 222, 128, 0.55)' : 'rgba(255, 255, 255, 0.22)');
+  ctx.strokeStyle = rimG;
+  ctx.lineWidth = 1.6;
   ctx.stroke();
 
-  // ---- 2. Server Header Row (Top-Left Hero for the 2.82s Macro Whip-Cut!)
-  const hy = y + 32;
+  // Left: Discord Server Squircle Icon + Clean Apple-Style Hierarchy
+  const ix = cx + 26, iy = cy + (ch - 72) / 2;
   ctx.save();
-  ctx.translate(x0, hy);
-  ctx.scale(58 / 39, 58 / 39);
+  ctx.translate(ix, iy);
+  ctx.scale(72 / 39, 72 / 39);
   serverIcon(ctx, 0, 0, 39);
   ctx.restore();
 
-  sora(ctx, 27, 700);
-  ctx.fillStyle = '#FFFFFF';
+  // Tiny Discord badge on bottom-right corner of server icon
+  ctx.beginPath();
+  ctx.arc(ix + 62, iy + 62, 14, 0, Math.PI * 2);
+  ctx.fillStyle = '#121214';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(ix + 62, iy + 62, 11.5, 0, Math.PI * 2);
+  ctx.fillStyle = '#5865F2';
+  ctx.fill();
+  ICON(ctx, 'discord', ix + 55, iy + 55, 14, '#FFFFFF');
+
+  const tx0 = ix + 94;
+  sora(ctx, 26, 700);
+  ctx.fillStyle = '#F5F5F7';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText(DEMO.server, x0 + 74, hy + 18);
+  ctx.fillText(DEMO.server, tx0, cy + ch / 2 - 14);
 
-  // Live Discord online / members presence line
-  ctx.beginPath();
-  ctx.arc(x0 + 80, hy + 45, 4.5, 0, Math.PI * 2);
-  ctx.fillStyle = C.green;
-  ctx.fill();
-  const ow = txt(ctx, `${DEMO.online} online`, x0 + 91, hy + 45, 14, '#C4C4CC', 600);
-  ctx.beginPath();
-  ctx.arc(x0 + 105 + ow, hy + 45, 3, 0, Math.PI * 2);
-  ctx.fillStyle = '#52525B';
-  ctx.fill();
-  txt(ctx, `${DEMO.members} members`, x0 + 116 + ow, hy + 45, 14, '#9A9AA3', 500);
+  const statusLabel = lockMix > 0.5
+    ? 'Identity confirmed  ·  @Verified role active'
+    : 'Verifying Discord OAuth2 session…';
+  txt(ctx, statusLabel, tx0, cy + ch / 2 + 18, 16, lockMix > 0.5 ? '#86EFAC' : '#A1A1AA', 500);
 
-  // Right status pill: Official Discord Gate → Verified Server
-  const badgeTxt = greenMix > 0.5 ? 'VERIFIED GATE' : 'DISCORD OAUTH2 GATE';
-  font(ctx, 12.5, 800);
-  const btw = ctx.measureText(badgeTxt).width + 48;
-  const bx = x + w - 38 - btw, by = hy + 12;
-  rr(ctx, bx, by, btw, 34, 17);
-  ctx.fillStyle = greenMix > 0.5 ? 'rgba(34, 197, 94, 0.14)' : 'rgba(88, 101, 242, 0.16)';
-  ctx.fill();
-  ctx.strokeStyle = greenMix > 0.5 ? 'rgba(52, 211, 153, 0.50)' : 'rgba(118, 130, 255, 0.45)';
-  ctx.lineWidth = 1.2;
-  ctx.stroke();
-  ICON(ctx, greenMix > 0.5 ? 'shieldcheck' : 'discord', bx + 14, by + 9, 16, greenMix > 0.5 ? '#34D399' : '#9AA4FF', 2.2);
-  txt(ctx, badgeTxt, bx + 36, by + 17.5, 12, greenMix > 0.5 ? '#A7F3D0' : '#E0E4FF', 800);
-
-  // Divider + telemetry sub-header
-  const dy = y + 112;
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.075)';
-  ctx.fillRect(x0, dy, iw, 1);
-
-  font(ctx, 12, 800);
-  ctx.fillStyle = '#8A8A95';
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  spaced(ctx, 'REAL-TIME SECURITY SIGNALS', x0, dy + 25, 2.0);
-
-  const riskDone = prog(t, IT.riskLock, IT.riskLock + 0.22);
-  mono(ctx, 13, 700);
-  ctx.textAlign = 'right';
-  ctx.fillStyle = riskDone > 0.5 ? '#34D399' : '#FFB38A';
-  ctx.fillText(riskDone > 0.5 ? 'RISK SCORE: 0 / 100 · HUMAN' : 'VERIFYING SESSION…', x0 + iw, dy + 25);
-
-  // ---- 3. Three Live Security Signal Rows (Ignite One-by-One: 3.04s, 3.38s, 3.72s)
-  const rowsTop = dy + 48;
-  const rowH = 74, rowGap = 12;
-
-  SIGNAL_ROWS.forEach((row, i) => {
-    const ry = rowsTop + i * (rowH + rowGap);
-    const tc = IT.checks[i];
-    const cp = E.outQuint(prog(t, tc, tc + 0.26));
-    const flash = t >= tc ? Math.exp(-(t - tc) * 6.5) : 0;
-
-    // Row container
-    rr(ctx, x0, ry, iw, rowH, 16);
-    const rg = ctx.createLinearGradient(x0, ry, x0 + iw, ry);
-    if (cp > 0.01) {
-      rg.addColorStop(0, `rgba(28, 38, 34, ${0.55 + 0.35 * cp})`);
-      rg.addColorStop(1, `rgba(18, 22, 20, ${0.75 + 0.15 * cp})`);
-    } else {
-      rg.addColorStop(0, 'rgba(255, 255, 255, 0.032)');
-      rg.addColorStop(1, 'rgba(255, 255, 255, 0.018)');
-    }
-    ctx.fillStyle = rg;
-    ctx.fill();
-
-    rr(ctx, x0 + 0.75, ry + 0.75, iw - 1.5, rowH - 1.5, 15.5);
-    ctx.strokeStyle = flash > 0.04
-      ? `rgba(255, 175, 105, ${0.25 + 0.65 * flash})`
-      : cp > 0.5
-        ? 'rgba(52, 211, 153, 0.28)'
-        : 'rgba(255, 255, 255, 0.07)';
-    ctx.lineWidth = 1.2 + 0.8 * flash;
+  // Right: Iconic Apple-Pay / Face-ID Concentric Ring → Crisp Emerald Check!
+  const rx = cx + cw - 68, ry = cy + ch / 2;
+  if (t < IT.ringLock) {
+    // Fluid dual-arc Apple spinner before lock
+    const spin = (t - IT.whipMacro) * 7.2;
+    ctx.save();
+    ctx.translate(rx, ry);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(0, 0, 30, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+    ctx.lineWidth = 3.2;
     ctx.stroke();
 
-    // Warm ignition pulse on the moment the check passes
-    if (flash > 0.02) {
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      rr(ctx, x0, ry, iw, rowH, 16);
-      ctx.fillStyle = `rgba(255, 120, 48, ${0.18 * flash})`;
-      ctx.fill();
-      ctx.restore();
-    }
-
-    // Left icon tile
-    const ix = x0 + 15, iy = ry + 15;
-    rr(ctx, ix, iy, 44, 44, 12);
-    ctx.fillStyle = cp > 0.5 ? 'rgba(34, 197, 94, 0.14)' : rgba(row.icCol, 0.15);
-    ctx.fill();
-    ICON(ctx, row.ic, ix + 11, iy + 11, 22, cp > 0.5 ? '#34D399' : row.icCol, 2.1);
-
-    // Title + telemetry subtitle
-    txt(ctx, row.title, x0 + 74, ry + 26, 17.5, '#F4F4F6', 700);
-    txt(ctx, row.meta, x0 + 74, ry + 50, 13.5, '#9A9AA4', 500);
-
-    // Right status pill ("Authorized" / "Clean IP" / "Clear")
-    const stTxt = cp > 0.15 ? row.doneTxt : row.waitTxt;
-    font(ctx, 14, 700);
-    const pw = Math.max(132, ctx.measureText(stTxt).width + 52);
-    const px = x0 + iw - 16 - pw, py = ry + (rowH - 36) / 2;
-    rr(ctx, px, py, pw, 36, 18);
-    if (cp > 0.15) {
-      ctx.fillStyle = `rgba(34, 197, 94, ${0.15 * cp})`;
-      ctx.fill();
-      ctx.strokeStyle = `rgba(52, 211, 153, ${0.48 * cp})`;
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-      okCircle(ctx, px + 20, py + 18, 8.5, cp, C.green);
-      txt(ctx, stTxt, px + 36, py + 18.5, 14, '#6EE7B7', 700);
-    } else {
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      ctx.save();
-      ctx.translate(px + 20, py + 18);
-      ctx.rotate(t * 7.0);
-      ctx.beginPath();
-      ctx.arc(0, 0, 7, 0, Math.PI * 1.35);
-      ctx.strokeStyle = '#FF7A45';
-      ctx.lineWidth = 2;
-      ctx.lineCap = 'round';
-      ctx.stroke();
-      ctx.restore();
-      txt(ctx, stTxt, px + 35, py + 18.5, 13.5, '#A1A1AA', 600);
-    }
-  });
-
-  // ---- 4. Bottom Action / Discord "@Verified" Role-Assigned Banner (4.18s!)
-  const by0 = rowsTop + 3 * (rowH + rowGap) + 10;
-  const bh = 72;
-
-  if (t < IT.roleGrant) {
-    // Sleek laser scan progress bar prior to 4.18s
-    const scanP = clamp(prog(t, IT.whipMacro + 0.06, IT.roleGrant - 0.02));
-    rr(ctx, x0, by0, iw, bh, 18);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.03)';
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 110, 68, 0.25)';
-    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(0, 0, 30, spin, spin + Math.PI * 1.25);
+    ctx.strokeStyle = '#FF453A';
+    ctx.lineWidth = 3.5;
     ctx.stroke();
 
-    ICON(ctx, 'shieldcheck', x0 + 20, by0 + 25, 22, '#FF6B4A', 2.2);
-    txt(ctx, 'Completing server-side Discord verification…', x0 + 54, by0 + 29, 16, '#E4E4E7', 600);
-    mono(ctx, 14, 700);
-    ctx.fillStyle = '#FF9B73';
-    ctx.textAlign = 'right';
-    ctx.fillText(`${Math.round(scanP * 100)}%`, x0 + iw - 22, by0 + 29);
-
-    // Incandescent progress bar
-    const barY = by0 + 51, barW = iw - 40;
-    rr(ctx, x0 + 20, barY, barW, 6, 3);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-    ctx.fill();
-    if (scanP > 0.01) {
-      ctx.save();
-      ctx.shadowColor = 'rgba(255, 92, 36, 0.85)';
-      ctx.shadowBlur = 14;
-      rr(ctx, x0 + 20, barY, barW * scanP, 6, 3);
-      const pg = ctx.createLinearGradient(x0 + 20, 0, x0 + 20 + barW * scanP, 0);
-      pg.addColorStop(0, '#FF3B2F');
-      pg.addColorStop(0.7, '#FF8533');
-      pg.addColorStop(1, '#FFE4B5');
-      ctx.fillStyle = pg;
-      ctx.fill();
-      ctx.restore();
-    }
+    ctx.beginPath();
+    ctx.arc(0, 0, 21, -spin * 1.3, -spin * 1.3 + Math.PI * 0.9);
+    ctx.strokeStyle = '#5865F2';
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+    ctx.restore();
   } else {
-    // @Verified Role Granted celebration banner!
-    const gClamp = clamp(grantP);
-    const popFlash = Math.exp(-(t - IT.roleGrant) * 5.5);
+    // Luminous Apple-Pay #30D158 emerald ring + shockwave halo + crisp white checkmark
     ctx.save();
-    const sc = lerp(0.95, 1.0, gClamp);
-    ctx.translate(x0 + iw / 2, by0 + bh / 2);
-    ctx.scale(sc, sc);
-    ctx.translate(-(x0 + iw / 2), -(by0 + bh / 2));
+    ctx.translate(rx, ry);
+    const rSc = clamp(lockP);
+    ctx.scale(lerp(0.78, 1.0, rSc), lerp(0.78, 1.0, rSc));
 
-    ctx.save();
-    ctx.shadowColor = `rgba(34, 197, 94, ${0.35 + 0.40 * popFlash})`;
-    ctx.shadowBlur = 32 + 24 * popFlash;
-    rr(ctx, x0, by0, iw, bh, 18);
-    const vg = ctx.createLinearGradient(x0, by0, x0 + iw, by0 + bh);
-    vg.addColorStop(0, 'rgba(20, 83, 45, 0.85)');
-    vg.addColorStop(0.55, 'rgba(14, 48, 30, 0.90)');
-    vg.addColorStop(1, 'rgba(18, 65, 38, 0.88)');
-    ctx.fillStyle = vg;
-    ctx.fill();
-    ctx.restore();
+    if (pulse > 0.02) {
+      ctx.beginPath();
+      ctx.arc(0, 0, 32 + (1 - pulse) * 22, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(48, 209, 88, ${0.55 * pulse})`;
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+    }
 
-    rr(ctx, x0 + 1, by0 + 1, iw - 2, bh - 2, 17);
-    ctx.strokeStyle = `rgba(74, 222, 128, ${0.62 + 0.35 * popFlash})`;
-    ctx.lineWidth = 1.8;
-    ctx.stroke();
-
-    // Crisp check circle + Access Granted copy
+    ctx.shadowColor = 'rgba(48, 209, 88, 0.55)';
+    ctx.shadowBlur = 22;
     ctx.beginPath();
-    ctx.arc(x0 + 36, by0 + bh / 2, 17, 0, Math.PI * 2);
-    ctx.fillStyle = '#22C55E';
+    ctx.arc(0, 0, 31, 0, Math.PI * 2);
+    const eg = ctx.createLinearGradient(-24, -24, 24, 24);
+    eg.addColorStop(0, '#34D399');
+    eg.addColorStop(1, '#22C55E');
+    ctx.fillStyle = eg;
     ctx.fill();
-    checkMark(ctx, x0 + 36, by0 + bh / 2, 9.5, '#FFFFFF', clamp((t - IT.roleGrant) / 0.20), 2.8);
+    ctx.shadowBlur = 0;
 
-    sora(ctx, 19, 700);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('Access Granted — Member Verified', x0 + 66, by0 + 26);
-    txt(ctx, 'Protected by NexOAuth2  ·  Instant role sync in Nova Arcade', x0 + 66, by0 + 50, 13, '#A7F3D0', 500);
-
-    // Authentic Discord Role Pill on the right: [ ● @Verified ]
-    const rw = 158, rh = 38;
-    const rx = x0 + iw - 18 - rw, ry2 = by0 + (bh - rh) / 2;
-    rr(ctx, rx, ry2, rw, rh, 19);
-    ctx.fillStyle = 'rgba(15, 20, 18, 0.82)';
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(74, 222, 128, 0.65)';
-    ctx.lineWidth = 1.4;
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(rx + 22, ry2 + rh / 2, 6, 0, Math.PI * 2);
-    ctx.fillStyle = '#22C55E';
-    ctx.fill();
-    txt(ctx, '@Verified', rx + 36, ry2 + rh / 2 + 0.5, 15.5, '#ECFDF5', 700);
-
+    checkMark(ctx, 0, 0, 15, '#FFFFFF', E.out(prog(t, IT.ringLock + 0.04, IT.ringLock + 0.28)), 3.8);
     ctx.restore();
+  }
+
+  ctx.restore(); // end capsule transform
+
+  // ---- 3. Three Minimalist Brushed-Titanium Capability Pills Below Capsule (3.72s+)
+  if (t >= IT.pillsIn) {
+    const pw = 228, ph = 44, pgap = 16;
+    const totW = APPLE_PILLS.length * pw + (APPLE_PILLS.length - 1) * pgap;
+    const xStart = 960 - totW / 2;
+    const py = cy + ch + 34;
+
+    APPLE_PILLS.forEach(([ic, label], i) => {
+      const pp = E.outQuint(prog(t, IT.pillsIn + i * 0.075, IT.pillsIn + 0.45 + i * 0.075));
+      if (pp <= 0.01) return;
+      const px = xStart + i * (pw + pgap);
+      const ySlide = (1 - pp) * 14;
+
+      ctx.save();
+      ctx.globalAlpha = pp;
+      rr(ctx, px, py + ySlide, pw, ph, 22);
+      ctx.fillStyle = 'rgba(28, 28, 31, 0.78)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.13)';
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+
+      font(ctx, 15, 600);
+      const tw = ctx.measureText(label).width;
+      const iw = 18, igap = 9;
+      const lx = px + (pw - (iw + igap + tw)) / 2;
+      ICON(ctx, ic, lx, py + ySlide + (ph - 18) / 2, 18, '#34D399', 2.1);
+      txt(ctx, label, lx + iw + igap, py + ySlide + ph / 2 + 0.5, 15, '#E5E5EA', 600);
+      ctx.restore();
+    });
   }
 
   ctx.restore();
@@ -841,23 +757,21 @@ export function createIntroRig(scene, lockupP, promptP) {
           col += mix(deepCrimson, warmAmber, sat(fall * 1.1)) * fall * ignite * pillPulse;
           col += vec3(0.24, 0.035, 0.012) * centerWarm;
         } else {
-          // Act 3: clean obsidian atmosphere framing the 3D Discord Verification Gate
-          float glide = easeInOut((t - 2.82) / 1.35);
-          float greenShift = easeInOut((t - 4.16) / 0.35);
+          // Act 3: Ultra-clean Apple Keynote graphite/obsidian sweep (subtle titanium pearl & soft crimson/emerald horizon)
+          float settle = easeOut((t - 2.82) / 0.85);
+          float lockShift = easeInOut((t - 3.36) / 0.40);
 
-          vec2 topSrc = vec2(mix(0.26, 0.50, glide), 1.06);
-          vec2 dTop = (uv - topSrc) * vec2(0.85, 1.65);
-          float topGlow = exp(-dot(dTop, dTop) * 3.2);
+          vec2 topSrc = vec2(0.50, 1.12);
+          vec2 dTop = (uv - topSrc) * vec2(0.72, 1.55);
+          float topGlow = exp(-dot(dTop, dTop) * 3.1) * settle;
+          col += vec3(0.085, 0.088, 0.102) * topGlow;
 
-          vec3 cCrimson = mix(vec3(0.32, 0.030, 0.014), vec3(0.50, 0.095, 0.022), sat(topGlow));
-          vec3 cEmerald = mix(vec3(0.020, 0.16, 0.085), vec3(0.055, 0.28, 0.14), sat(topGlow));
-          col += mix(cCrimson, cEmerald, greenShift * 0.65) * topGlow * 0.85;
-
-          // Subtle bottom horizon reflection
-          vec2 botSrc = vec2(0.50, -0.10);
-          vec2 dBot = (uv - botSrc) * vec2(0.75, 1.85);
-          float botGlow = exp(-dot(dBot, dBot) * 3.4) * glide;
-          col += mix(vec3(0.36, 0.022, 0.026), vec3(0.035, 0.22, 0.11), greenShift * 0.72) * botGlow * 0.75;
+          vec2 cSrc = vec2(0.50, 0.46);
+          vec2 dCtr = (uv - cSrc) * vec2(0.85, 1.75);
+          float ctrGlow = exp(-dot(dCtr, dCtr) * 3.6);
+          vec3 rubyAura = vec3(0.22, 0.024, 0.028);
+          vec3 titaniumMint = vec3(0.032, 0.14, 0.082);
+          col += mix(rubyAura, titaniumMint, lockShift * 0.55) * ctrGlow * 0.72;
         }
 
         gl_FragColor = vec4(col, uAlpha);
@@ -907,11 +821,11 @@ const PRE_WHIP_KEYS = [
 ];
 
 const POST_WHIP_KEYS = [
-  IK(2.82,  [720, 425], D0 * 0.52,  6.5, -2.5, 1.4),
-  IK(3.42,  [840, 495], D0 * 0.66,  3.2, -0.8, 1.2),
-  IK(4.18,  [960, 542], D0 * 0.84, -4.5,  2.2, 0.8),
-  IK(4.88,  [960, 542], D0 * 0.80, -2.0,  1.4, 0.8),
-  IK(5.20,  [960, 540], D0 * 0.56,  0.0,  0.0, 1.2),
+  IK(2.82,  [840, 520], D0 * 0.64,  5.0, -1.8, 1.2),
+  IK(3.46,  [960, 535], D0 * 0.86,  1.8,  0.6, 0.8),
+  IK(4.25,  [960, 540], D0 * 0.96, -2.2,  1.4, 0.6),
+  IK(5.06,  [960, 540], D0 * 0.92, -0.8,  0.8, 0.6),
+  IK(5.42,  [960, 555], D0 * 0.50,  0.0,  0.0, 1.2),
 ];
 
 export function getIntroCameraKeys(t) {

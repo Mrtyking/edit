@@ -1,1 +1,1 @@
-1 dic 2026 - v13.0: intro 3D rediseñada (trazo neón exacto del logo oficial sin rayas de fondo, pills de cristal y pasarela real de verificación Discord Nova Arcade con rol @Verified) + mezcla maestra 86.6s en inglés con MONTAGEM ALQUIMIA
+1 dic 2026 - v14.0: intro 3D estilo Apple (cápsula Dynamic Island de titanio + anillo de verificación + tipografía plateada sin caja de IA ni rayas de fondo), barra blanca de búsqueda nexoauth2 restaurada (5.42–9.60 s) y mezcla maestra completa de 91.0 s en inglés con MONTAGEM ALQUIMIA

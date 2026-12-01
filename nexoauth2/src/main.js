@@ -117,7 +117,7 @@ const CTR = [960, 560];
 const KW = (t, [u, v], ...a) => K(t, [(u + 250) * 1.2, (98 + v) * 1.2], ...a);   // camera key aimed at a point of the search panel
 const KEYS = [
   K(0, CTR, 60, 0, 0, 3), K(5.3, CTR, 55, -4, 2, 3), KW(5.55, [550, 290], 27, -8, 4, 3), KW(6.25, [550, 290], 19, -10, 5, 4), KW(7.05, [565, 252], 13.4, -3, 2, 5),
-  KW(7.75, [550, 380], 16.5, 3, 3, 5), KW(8.6, [550, 345], 15.5, 6, 3, 5), K(9.58, CTR, 23.5, 11, 5),
+  KW(7.75, [550, 380], 16.5, 3, 3, 5), KW(8.6, [550, 345], 15.5, 6, 3, 5), K(9.55, CTR, 21, 9, 4),
   K(10.9, [960, 640], 19.5, 3, -5), K(12.35, [752, 382], 13.5, -5, 2), K(13.2, [480, 560], 14.5, 9, 3), K(15.1, [480, 640], 13.2, 5, 2),
   K(16.6, [480, 830], 12.5, 0, 4), K(17.5, [960, 420], 20.5, -8, 5), K(18.45, [140, 240], 14.5, -10, 2),
   K(19.3, CTR, 24, 0, 0, 16), K(19.95, CTR, 22, -2, 1, 7), K(20.4, [960, 560], 14.5, -5, 3), K(22, [960, 560], 12.6, 4, 2), K(23.9, [960, 540], 15.5, -3, 2),
@@ -210,7 +210,7 @@ function lit(x, draw, glow = 0.6, r = 24, soft = 0) {   // soft: extra blur of t
 }
 const after = (t, a, k) => t < a ? 0 : Math.exp(-(t - a) * k);
 // impacts of the opening: subtle lens chromatic pulse on key beats + crisp punch on whip & BAM
-const kick = t => 0.16 * after(t, 0.44, 11) + 0.22 * after(t, IT.pillClick, 10) + 0.36 * after(t, IT.whipMacro, 12) + 0.28 * after(t, IT.roleGrant, 10) + 0.85 * after(t, IT.bam, 11);
+const kick = t => 0.16 * after(t, 0.44, 11) + 0.22 * after(t, IT.pillClick, 10) + 0.34 * after(t, IT.whipMacro, 12) + 0.26 * after(t, IT.ringLock, 10) + 0.85 * after(t, IT.bam, 11);
 function drawIntro(x, t) {
   if (t < IT.bam - 0.06 || t >= IT.bam + 0.50) return;
   const fl = Math.min(1, (t - IT.bam + 0.04) / 0.04) * Math.exp(-Math.max(0, t - IT.bam - 0.05) * 7.2);
@@ -219,22 +219,10 @@ function drawIntro(x, t) {
     x.fillRect(-20, -20, 1960, 1120);
   }
 }
-// Presentation-time optical flash over the 5.20 s transition into the 3D browser window (source 5.20 s → 9.60 s).
-let PRES_T = 0;
-function drawCutFlash(x, t) {
-  if (t < CUT.a - 0.05 || t > CUT.a + 0.52) return;
-  const fl = t < CUT.a
-    ? E.in(prog(t, CUT.a - 0.05, CUT.a))
-    : Math.exp(-Math.max(0, t - CUT.a - 0.025) * 7.8);
-  if (fl > 0.002) {
-    x.fillStyle = `rgba(255,255,255,${clamp(fl)})`;
-    x.fillRect(-20, -20, 1960, 1120);
-  }
-}
 function drawOverlay(t) {
   const x = octx; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, RW, RH); x.setTransform(PX, 0, 0, PX, 0, 0);
   DK = darkAt(t); const INK = mixHex('#1D1D1F', '#F5F5F7', DK), INK2 = mixHex('#6E6E73', '#A1A1A6', DK), VEIL = a => mixRGBA('#F5F5F7', '#121214', DK, a);
-  drawIntro(x, t); drawCutFlash(x, PRES_T);
+  drawIntro(x, t);
   // ---- title cards between chapters
   for (const c of CARDS) {
     const [a, b] = c.t; if (t < a - 0.05 || t > b + 0.4) continue; const inn = E.inOut(prog(t, a, a + 0.35)), out = E.inOut(prog(t, b - 0.05, b + 0.35)), k = inn * (1 - out);
@@ -399,12 +387,10 @@ function renderSub(t, jx, jy, seed) {
 }
 const JIT = [[0.125, 0.375], [0.375, -0.125], [-0.125, -0.375], [-0.375, 0.125], [0, 0], [0.25, 0.25]];
 function renderFrame(fi) {
-  const tp = fi / FPS;          // presentation time (the final cut)
-  PRES_T = tp;
-  const t0 = srcTime(tp);       // time in the original 91 s timeline, minus the removed search
+  const t0 = srcTime(fi / FPS);
   for (const p of PANELS) p.update(t0); drawOverlay(t0);
   renderer.setRenderTarget(rtAcc); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.setClearColor(BGC, 1);
-  for (let s = 0; s < SUB; s++) { const ts = srcTime(tp + (s / SUB) * 0.5 / FPS), j = JIT[s % JIT.length]; renderSub(ts, j[0] * PX * 0.5, j[1] * PX * 0.5, fi * 7.13 + s); }
+  for (let s = 0; s < SUB; s++) { const ts = t0 + (s / SUB) * 0.5 / FPS, j = JIT[s % JIT.length]; renderSub(ts, j[0] * PX * 0.5, j[1] * PX * 0.5, fi * 7.13 + s); }
   run(outP, null);
 }
 window.renderAt = fi => renderFrame(fi);

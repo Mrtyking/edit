@@ -23,10 +23,10 @@ const R = process.cwd() + '/src/', T = await import(R + 'timeline.js'), clicks =
 for (const f of ['scenes_a.js', 'scenes_b.js', 'scenes_c.js', 'scenes_d.js']) for (const L of (await import(R + f)).LAYERS || []) lifts.push(L.t);
 for (const f of ['scenes_a.js', 'scenes_b.js', 'scenes_c.js', 'scenes_d.js']) for (const [k, sc] of Object.entries((await import(R + f)).SCENES)) for (const c of sc.cursor || []) if (c[3]) clicks.push([c[0], k, c[5] || 0]);
 for (const c of (await import(R + 'search.js')).SEARCH_CURSOR) if (c[3]) clicks.push([c[0], 'search', c[5] || 0]);
-console.log(JSON.stringify({ TL: T.TL, CARDS: T.CARDS, CAPS: T.CAPS, DUR: T.DUR, CLICKS: clicks.sort((a, b) => a[0] - b[0]), LIFTS: lifts.sort((a, b) => a[0] - b[0]) }));
+console.log(JSON.stringify({ TL: T.TL, CARDS: T.CARDS, CAPS: T.CAPS, DUR: T.DUR, CUT: T.CUT, CLICKS: clicks.sort((a, b) => a[0] - b[0]), LIFTS: lifts.sort((a, b) => a[0] - b[0]) }));
 """
 J = json.loads(subprocess.run(['node', '--input-type=module', '-e', NODE], cwd=HERE, capture_output=True, text=True, check=True).stdout)
-TL, CARDS, CAPS, DUR, CLICKS, LIFTS = J['TL'], J['CARDS'], J['CAPS'], J['DUR'], J['CLICKS'], J['LIFTS']
+TL, CARDS, CAPS, DUR, CUT, CLICKS, LIFTS = J['TL'], J['CARDS'], J['CAPS'], J['DUR'], J['CUT'], J['CLICKS'], J['LIFTS']
 N = int(SR * DUR)
 
 def hp(x, f, o=2): return sosfilt(butter(o, f, 'high', fs=SR, output='sos'), x, axis=0)
@@ -209,6 +209,19 @@ out = limit(out)
 from scipy.signal import resample_poly
 tp = np.abs(resample_poly(out, 4, 1, axis=0)).max(); out *= min(1.0, 10 ** (-1.3 / 20) / tp)   # true peak ≤ −1.3 dBFS (safe after AAC)
 fi = np.minimum(1, np.arange(N) / (0.05 * SR)); fo = np.clip((DUR - np.arange(N) / SR) / 0.9, 0, 1); out *= (fi * fo)[:, None]
+# Final cut: drop the old floating-search sequence (keeping 0.25 s of the BAM hand-off on each side), exactly
+# like src/timeline.js does for the picture, so mix.wav matches the rendered 86.6 s video.
+if CUT:
+    CUT_A, CUT_B = CUT['a'] + 0.25, CUT['b'] + 0.25
+    a, b = int(CUT_A * SR), int(CUT_B * SR); n = int(0.06 * SR)
+    head, tail = out[:a], out[b:].copy()
+    tail[:n] *= np.linspace(0, 1, n)[:, None]; head[-n:] *= np.linspace(1, 0, n)[:, None]
+    out = np.concatenate([head[:-n], head[-n:] + tail[:n], tail[n:]], axis=0)
+    target = int(round((DUR - (CUT_B - CUT_A)) * SR))
+    out = np.pad(out, ((0, max(0, target - len(out))), (0, 0)))[:target]
+    rows = [(f'{float(t) - (CUT_B - CUT_A):.2f}' if float(t) >= CUT_B else t, what) for t, what in rows if not (CUT_A <= float(t) < CUT_B)]
+else:
+    target = N
 write_wav(os.path.join(OUT, 'mix.wav'), out)
 with open(os.path.join(HERE, 'cues.csv'), 'w', newline='') as fh: w = csv.writer(fh); w.writerow(['segundo', 'que_suena']); w.writerows(sorted(rows, key=lambda r: float(r[0])))
-print(f'mix.wav · {DUR:.0f} s · {len(rows)} momentos con sonido · sin música')
+print(f'mix.wav · {target / SR:.1f} s · {len(rows)} momentos con sonido · sin música')
