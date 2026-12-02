@@ -1,1 +1,1 @@
-2 dic 2026 - v21.1: guion de voz sin raid ni cifrado (ES e EN), textos y desbordes corregidos en español, fila de Zona de peligro alineada
+2 dic 2026 - v21.9: voz femenina en inglés (en-US-AvaNeural) y mezcla 4 actos MONTAGEM ALQUIMIA sincronizadas cuadro a cuadro con el nuevo intro, precios y las 3 frases del cierre cinético ("Verification, reimagined.", "Protect your server today.", "nexoauth2.com")

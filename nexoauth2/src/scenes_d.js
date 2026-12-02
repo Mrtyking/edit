@@ -1,6 +1,6 @@
 // Scenes 16–24, the dashboard montage: members → a member's profile → security center → member map → IP tracker → analytics →
 // temp mail → custom domain → bot transfer. Every name, ID, IP and address is invented.
-import { C, E, clamp, lerp, prog, hash, rr, rgba, font, sora, mono, txt, fit, ell, spaced, typed, ICON, logo, ES, tr } from './lib.js';
+import { C, E, clamp, lerp, prog, hash, rr, rgba, font, sora, mono, txt, fit, ell, spaced, typed, ICON, logo, tr } from './lib.js';
 import { PW, PH, DEMO, press, appear, panel, divider, btn, input, toggle, chip, okCircle, checkMark, spinner, toast, backdrop, dropdown, slider, seg,
   pageBg, sidebar, topbar, botHeader, tabs, pageTitle, statCard, cardHead, avatar, serverIcon, cursorAt } from './ui.js';
 import { TL } from './timeline.js';
@@ -35,7 +35,7 @@ function members(ctx, t) {
   pageTitle(ctx, 381, 318, 'Members', 'Verified members of this bot workspace. The risk score helps you prioritize reviews; it is not a verdict.', { size: 30 });
   btn(ctx, 1484, 300, 160, 36, 'Review queue  2', { kind: 'dark', icon: 'inbox', size: 13.5 }); btn(ctx, 1654, 300, 126, 36, 'Export CSV', { kind: 'dark', icon: 'download', size: 13.5 });
   input(ctx, 381, 382, 300, 36, '', { ph: 'Search user or Discord ID', icon: 'search', size: 13.5 });
-  [['All statuses', 694, 184], ['All risk levels', 888, 178], ['All servers', 1076, 178], ['VPN signal', 1264, 160]].forEach(([s, x, w]) => dropdown(ctx, x, 382, w, 36, s, { size: 13 }));
+  [['All statuses', 694], ['All risk levels', 852], ['All servers', 1030], ['VPN signal', 1188]].forEach(([s, x]) => dropdown(ctx, x, 382, 150, 36, s, { size: 13 }));
   panel(ctx, 381, 436, 1399, 690, 16); font(ctx, 11, 800); ctx.fillStyle = '#8A8A93'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   [['MEMBER', COLX.member], ['DISCORD ID', COLX.id], ['STATUS', COLX.status], ['VERIFIED', COLX.ver], ['AGE', COLX.age], ['RISK', COLX.risk], ['VPN', COLX.vpn], ['EMAIL', COLX.mail], ['SERVER', COLX.srv]].forEach(([s, x]) => spaced(ctx, s, x, 466, 1.4));
   divider(ctx, 381, 1780, 484);
@@ -67,10 +67,10 @@ function heroCard(ctx, t, x, y, w, h) {
   rr(ctx, x, y, w, h, 18); ctx.fillStyle = '#101013'; ctx.fill(); rr(ctx, x, y, w, h, 18); ctx.fillStyle = g; ctx.fill(); rr(ctx, x + 0.5, y + 0.5, w - 1, h - 1, 18); ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.lineWidth = 1; ctx.stroke();
   avatar(ctx, x + 64, y + h / 2, 38, DEMO.user, { status: C.green });
   sora(ctx, 28, 700); ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(DEMO.user, x + 120, y + 46); const nw = ctx.measureText(DEMO.user).width;
-  const cw1 = chip(ctx, x + 134 + nw, y + 34, 'Verified', C.green, { icon: 'circlecheck', size: 12 }); chip(ctx, x + 134 + nw + cw1 + 10, y + 34, 'Low risk', C.green, { icon: 'shieldcheck', size: 12 });
-  mono(ctx, 12.5); ctx.fillStyle = '#B4B4BB'; ctx.fillText(`@${DEMO.user} · ID ${DEMO.userId}`, x + 120, y + 80); ICON(ctx, 'calendar', x + 420, y + 73, 14, '#B4B4BB'); const aw = txt(ctx, 'Account 4 years', x + 440, y + 80, 13, '#B4B4BB', 600);
-  ICON(ctx, 'globe', x + 440 + aw + 22, y + 73, 14, '#B4B4BB'); txt(ctx, 'Austin, United States', x + 440 + aw + 42, y + 80, 13, '#B4B4BB', 600);
-  ring(ctx, x + w - 290, y + h / 2, 38, 0.012, C.green, { lw: 7, label: '0', sub: tr('RISK'), size: 26 });
+  chip(ctx, x + 134 + nw, y + 34, 'Verified', C.green, { icon: 'circlecheck', size: 12 }); chip(ctx, x + 236 + nw, y + 34, 'Low risk', C.green, { icon: 'shieldcheck', size: 12 });
+  mono(ctx, 12.5); ctx.fillStyle = '#B4B4BB'; ctx.fillText(`@${DEMO.user} · ID ${DEMO.userId}`, x + 120, y + 80); ICON(ctx, 'calendar', x + 420, y + 73, 14, '#B4B4BB'); txt(ctx, 'Account 4 years', x + 440, y + 80, 13, '#B4B4BB', 600);
+  ICON(ctx, 'globe', x + 560, y + 73, 14, '#B4B4BB'); txt(ctx, 'Austin, United States', x + 580, y + 80, 13, '#B4B4BB', 600);
+  ring(ctx, x + w - 290, y + h / 2, 38, 0.012, C.green, { lw: 7, label: '0', sub: 'RISK', size: 26 });
   btn(ctx, x + w - 222, y + 18, 96, 30, 'Ignore', { kind: 'dark', size: 13 }); btn(ctx, x + w - 118, y + 18, 96, 30, 'Block', { kind: 'dangerSoft', size: 13 });
   btn(ctx, x + w - 222, y + 58, 200, 30, 'Verify again', { kind: 'dark', icon: 'refresh', size: 13 });
 }
@@ -207,8 +207,7 @@ function iptracker(ctx, t) {
   const card = (i, y, h, f) => { const p = cp(i); if (p <= 0) return; ctx.save(); ctx.globalAlpha *= p; ctx.translate((1 - p) * 30, 0); panel(ctx, RX, y, RW, h, 18); f(y); ctx.restore(); };
   if (t < IP.cards[0]) { panel(ctx, RX, 264, RW, 560, 18); ICON(ctx, 'radar', RX + RW / 2 - 18, 500, 36, '#3F3F46', 1.6); txt(ctx, 'Track any IP address', RX + RW / 2, 560, 16, '#71717A', 700, 'center'); }
   card(0, 264, 104, y => { mono(ctx, 24, 700); ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(DEMO.ip, RX + 20, y + 38); chip(ctx, RX + RW - 20, y + 26, 'Clean', C.green, { icon: 'circlecheck', size: 12.5, align: 'right' });
-    const lw = txt(ctx, 'IPv4 · risk score', RX + 20, y + 74, 13, '#8A8A93', 600), bx = RX + 20 + lw + 16, bw = (RX + RW - 84) - bx;
-    rr(ctx, bx, y + 71, bw, 5, 2.5); ctx.fillStyle = '#232327'; ctx.fill(); rr(ctx, bx, y + 71, 8, 5, 2.5); ctx.fillStyle = C.green; ctx.fill(); txt(ctx, '0 / 100', RX + RW - 20, y + 74, 13, C.green, 800, 'right'); });
+    txt(ctx, 'IPv4 · risk score', RX + 20, y + 74, 13, '#8A8A93', 600); rr(ctx, RX + 140, y + 71, 280, 5, 2.5); ctx.fillStyle = '#232327'; ctx.fill(); rr(ctx, RX + 140, y + 71, 8, 5, 2.5); ctx.fillStyle = C.green; ctx.fill(); txt(ctx, '0 / 100', RX + RW - 20, y + 74, 13, C.green, 800, 'right'); });
   card(1, 382, 194, y => { txt(ctx, 'Location', RX + 20, y + 28, 15, '#fff', 800, 'left', 'SORA');
     [['flag', 'Country', 'United States'], ['building', 'City / region', 'Austin, Texas'], ['clock', 'Time zone', 'America/Chicago'], ['mappin', 'Coordinates', '30.27, −97.74']].forEach(([ic, a, b], j) => { const yy = y + 66 + j * 34; ICON(ctx, ic, RX + 20, yy - 8, 15, '#8A8A93'); txt(ctx, a, RX + 44, yy, 13.5, '#A1A1AA', 600); txt(ctx, b, RX + RW - 20, yy, 13.5, '#fff', 700, 'right'); }); });
   card(2, 590, 120, y => { txt(ctx, 'Network', RX + 20, y + 28, 15, '#fff', 800, 'left', 'SORA');
@@ -242,7 +241,7 @@ function analytics(ctx, t) {
   CURVE.forEach((v, i) => { const x = gx + gw * i / 29, y = gy + gh - v * gh; if (!i) ctx.moveTo(x, y); else { const px = gx + gw * (i - 1) / 29, py = gy + gh - CURVE[i - 1] * gh; ctx.bezierCurveTo((px + x) / 2, py, (px + x) / 2, y, x, y); } });
   ctx.save(); ctx.shadowColor = 'rgba(255,40,40,0.6)'; ctx.shadowBlur = 14; ctx.strokeStyle = C.red; ctx.lineWidth = 2.6; ctx.stroke(); ctx.restore();
   ctx.lineTo(gx + gw, gy + gh); ctx.lineTo(gx, gy + gh); ctx.closePath(); const ag = ctx.createLinearGradient(0, gy, 0, gy + gh); ag.addColorStop(0, 'rgba(255,45,45,0.32)'); ag.addColorStop(1, 'rgba(255,45,45,0)'); ctx.fillStyle = ag; ctx.fill(); ctx.restore();
-  if (cp >= 1) { const i = 26, x = gx + gw * i / 29, y = gy + gh - CURVE[i] * gh, p = appear(t, AN.curve[1], 0.3); ctx.save(); ctx.globalAlpha *= p; ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); panel(ctx, x - 78, y - 64, 156, 46, 10, { fill: '#141416', stroke: C.line2 }); txt(ctx, 'Oct 28', x - 64, y - 50, 11.5, '#8A8A93', 600); txt(ctx, '1,184 verified', x - 64, y - 31, 13, '#fff', 800); ctx.restore(); }
+  if (cp >= 1) { const i = 26, x = gx + gw * i / 29, y = gy + gh - CURVE[i] * gh, p = appear(t, AN.curve[1], 0.3); ctx.save(); ctx.globalAlpha *= p; ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); panel(ctx, x - 70, y - 64, 140, 46, 10, { fill: '#141416', stroke: C.line2 }); txt(ctx, 'Oct 28', x - 58, y - 50, 11.5, '#8A8A93', 600); txt(ctx, '1,184 verified', x - 58, y - 31, 13, '#fff', 800); ctx.restore(); }
   panel(ctx, 1297, 526, 483, 380, 18); cardHead(ctx, 1297, 526, 483, 'Verification funnel', 'From the first visit to the role');
   FUN.forEach(([n, v, r], i) => { const y = 630 + i * 66, k = E.out(prog(t, AN.funnel[0] + i * 0.15, AN.funnel[0] + i * 0.15 + 0.5)); txt(ctx, n, 1317, y, 13.5, '#E4E4E7', 600); txt(ctx, fmt(v * k), 1700, y, 13.5, '#fff', 800, 'right'); txt(ctx, `${Math.round(r * 100)}%`, 1760, y, 12, '#8A8A93', 700, 'right');
     rr(ctx, 1317, y + 16, 443, 12, 6); ctx.fillStyle = '#1C1C20'; ctx.fill(); const g = ctx.createLinearGradient(1317, 0, 1760, 0); g.addColorStop(0, '#FF2D2D'); g.addColorStop(1, '#FF6464'); rr(ctx, 1317, y + 16, Math.max(12, 443 * r * k), 12, 6); ctx.fillStyle = g; ctx.fill(); });
@@ -280,15 +279,15 @@ function tempmail(ctx, t) {
     txt(ctx, 'Duration', X, Y + 176, 13.5, '#fff', 700); seg(ctx, X, Y + 190, ['1 hour', '24 hours', '3 days', '7 days', 'Permanent'], 1, { h: 34, size: 13 });
     txt(ctx, 'Label (optional)', X, Y + 250, 13.5, '#fff', 700); input(ctx, X, Y + 264, 556, 38, '', { ph: 'e.g. alt account, newsletter…', size: 13.5 });
     rr(ctx, X, Y + 318, 556, 60, 10); ctx.fillStyle = 'rgba(255,45,45,0.06)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,70,70,0.3)'; ctx.stroke(); font(ctx, 10.5, 800); ctx.fillStyle = C.red2; ctx.textAlign = 'left'; spaced(ctx, 'YOUR ADDRESS', X + 16, Y + 336, 1.6);
-    mono(ctx, 16, 700); ctx.fillStyle = '#fff'; ctx.fillText(`${nm || (ES ? 'aleatorio' : 'random')}@nexoauth2.com`, X + 16, Y + 360);
-    divider(ctx, TMOD.x, TMOD.x + TMOD.w, Y + TMOD.h - 72, 0.08); txt(ctx, 'Cancel', CREATE_T[0] - 18, CREATE_T[1] + 19, 15, '#fff', 700, 'right');
+    mono(ctx, 16, 700); ctx.fillStyle = '#fff'; ctx.fillText(`${nm || 'random'}@nexoauth2.com`, X + 16, Y + 360);
+    divider(ctx, TMOD.x, TMOD.x + TMOD.w, Y + TMOD.h - 72, 0.08); txt(ctx, 'Cancel', CREATE_T[0] - 60, CREATE_T[1] + 19, 15, '#fff', 700);
     btn(ctx, ...CREATE_T, 'Create address', { icon: 'plus', size: 14, prs: press(t, TM.create) }); ctx.restore(); }
   topbar(ctx, ['Dashboard', 'Temp mail']);
   toast(ctx, t, TM.create + 0.2, 'alex@nexoauth2.com is ready', { x: TOAST.x, y: TOAST.y, until: 0.6, icon: 'at' });
 }
 
 // ================================================================ 23. Custom domain
-const DM = TL.domain, ADD_D = [866, 520, 168, 40];
+const DM = TL.domain, ADD_D = [866, 520, 140, 40];
 function domain(ctx, t) {
   botPage(ctx, t, 'Custom domain', 'Custom domain');
   pageTitle(ctx, 381, 330, 'Custom domain', ['Show this bot’s verification page on your own domain, like verify.yourserver.com, with an', 'automatic SSL certificate. Point a CNAME to us and we handle the rest.'], { kicker: 'BUSINESS · VERIFICATION PAGE', size: 30 });
@@ -298,8 +297,8 @@ function domain(ctx, t) {
   btn(ctx, ...ADD_D, 'Add domain', { icon: 'plus', size: 14, prs: press(t, DM.add) });
   const st = [['DNS record', 'CNAME  verify → cname.nexoauth2.com', DM.add + 0.12], ['SSL certificate', 'Issued · renews automatically', DM.ssl], ['Status', 'Live on https://verify.novaarcade.gg', DM.ssl + 0.15]];
   st.forEach(([a, b, at], i) => { const y = 618 + i * 60, p = prog(t, at, at + 0.3); if (t < DM.add + 0.05) return; ctx.save(); ctx.globalAlpha *= clamp(p * 3);
-    rr(ctx, 405, y - 24, 628, 48, 10); ctx.fillStyle = '#0D0D0F'; ctx.fill(); ctx.strokeStyle = C.line; ctx.stroke(); if (p < 0.5 && i === 1) spinner(ctx, 431, y, 9, t, C.amber); else okCircle(ctx, 431, y, 11, p);
-    txt(ctx, a, 456, y - 8, 14, '#fff', 700); mono(ctx, 12.5); ctx.fillStyle = '#A1A1AA'; ctx.textAlign = 'left'; ctx.fillText(tr(b), 456, y + 11); ctx.restore(); });
+    rr(ctx, 405, y - 24, 600, 48, 10); ctx.fillStyle = '#0D0D0F'; ctx.fill(); ctx.strokeStyle = C.line; ctx.stroke(); if (p < 0.5 && i === 1) spinner(ctx, 431, y, 9, t, C.amber); else okCircle(ctx, 431, y, 11, p);
+    txt(ctx, a, 456, y - 8, 14, '#fff', 700); mono(ctx, 12.5); ctx.fillStyle = '#A1A1AA'; ctx.textAlign = 'left'; ctx.fillText(b, 456, y + 11); ctx.restore(); });
   // preview of the page on the new domain
   const px = 1080, py = 450, pw = 676, ph = 500; panel(ctx, px, py, pw, ph, 14, { fill: '#111113' });
   [0, 1, 2].forEach(i => { ctx.beginPath(); ctx.arc(px + 20 + i * 16, py + 20, 5, 0, 7); ctx.fillStyle = '#3A3A3F'; ctx.fill(); });
@@ -313,12 +312,12 @@ function domain(ctx, t) {
 }
 
 // ================================================================ 24. Bot transfer (bot settings → Danger zone)
-const TR = TL.transfer, XB = [1622, 906, 138, 36], XM = { x: 640, y: 260, w: 640, h: 600 }, GO = [XM.x + XM.w - 160, XM.y + XM.h - 56, 140, 38];
+const TR = TL.transfer, XB = [1622, 873, 138, 36], XM = { x: 640, y: 260, w: 640, h: 600 }, GO = [XM.x + XM.w - 160, XM.y + XM.h - 56, 140, 38];
 function transfer(ctx, t) {
   botPage(ctx, t, '', 'Settings');
   pageTitle(ctx, 381, 318, 'Bot settings', 'Configuration of this bot workspace. Credentials are kept in the server vault and never shown here.', { size: 30 });
   panel(ctx, 381, 380, 690, 440, 18); cardHead(ctx, 381, 380, 690, 'General', 'Name, description and language');
-  [['Display name', DEMO.bot], ['Description', tr('Verification and protection for Nova Arcade')], ['Language for members', tr('Same as the owner (English)')], ['Tags', tr('Main, Gaming')]].forEach(([a, b], i) => { const y = 480 + i * 80; txt(ctx, a, 401, y, 13.5, '#fff', 700); input(ctx, 401, y + 14, 650, 38, b, { size: 14 }); });
+  [['Display name', DEMO.bot], ['Description', 'Verification and protection for Nova Arcade'], ['Language for members', 'Same as the owner (English)'], ['Tags', 'Main, Gaming']].forEach(([a, b], i) => { const y = 480 + i * 80; txt(ctx, a, 401, y, 13.5, '#fff', 700); input(ctx, 401, y + 14, 650, 38, b, { size: 14 }); });
   panel(ctx, 1090, 380, 690, 440, 18); cardHead(ctx, 1090, 380, 690, 'Application', 'Data of the Discord application');
   [['Application ID', DEMO.appId], ['Status', 'Online'], ['Connected', 'Oct 3, 2026'], ['Bot token', 'Stored in the server vault'], ['Client secret', 'Stored in the server vault']].forEach(([a, b], i) => { const y = 486 + i * 52; txt(ctx, a, 1110, y, 13.5, '#A1A1AA', 600); txt(ctx, b, 1760, y, 13.5, i === 1 ? C.green : '#fff', 700, 'right', i === 0 ? 'JBM' : 'MAN'); if (i < 4) divider(ctx, 1110, 1760, y + 26, 0.05); });
   panel(ctx, 381, 836, 1399, 240, 18, { stroke: 'rgba(255,45,45,0.35)', fill: '#100A0B' }); txt(ctx, 'Danger zone', 401, 866, 16, C.red2, 800, 'left', 'SORA'); divider(ctx, 381, 1780, 890, 0.06);
@@ -337,7 +336,7 @@ function transfer(ctx, t) {
     rr(ctx, X, Y + 310, XM.w - 48, 150, 12); ctx.fillStyle = 'rgba(255,45,45,0.05)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,70,70,0.3)'; ctx.stroke(); ICON(ctx, 'lock', X + 14, Y + 324, 15, C.red2); txt(ctx, 'Confirm it’s you', X + 38, Y + 332, 14, '#fff', 700);
     const sub = (l, x, y, v, a, b, o) => { const f = t >= a - 0.1 && t < b + 0.15; txt(ctx, l, x, y, 12.5, '#D4D4D8', 700); input(ctx, x, y + 12, 270, 38, typed(v, t, a, b), { focus: f ? 1 : 0, caret: f, t, size: 14, ...o }); };
     sub('Your password', X + 14, Y + 370, 'n0vaArcade!2026', ...TR.pass, { dots: true }); sub('2FA code', X + 306, Y + 370, '482 913', ...TR.code, { monoF: true });
-    divider(ctx, XM.x, XM.x + XM.w, Y + XM.h - 74, 0.08); txt(ctx, 'Cancel', GO[0] - 18, GO[1] + 19, 15, '#fff', 700, 'right');
+    divider(ctx, XM.x, XM.x + XM.w, Y + XM.h - 74, 0.08); txt(ctx, 'Cancel', GO[0] - 64, GO[1] + 19, 15, '#fff', 700);
     const busy = t >= TR.go + 0.05; btn(ctx, ...GO, busy ? '' : 'Transfer', { icon: 'send', size: 14.5, prs: press(t, TR.go) }); if (busy) spinner(ctx, GO[0] + GO[2] / 2, GO[1] + 19, 9, t);
     ctx.restore(); }
   topbar(ctx, BOTCRUMB('Settings'));

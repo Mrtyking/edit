@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { C, E, clamp, lerp, prog, rr, rgba, font, sora, txt, ICON, logo, ES, tr } from './lib.js';
 import { DEMO, serverIcon, checkMark } from './ui.js';
+import { searchDraw } from './search.js';
 
 export const IW = 1920, IH = 1080;
 
@@ -45,7 +46,7 @@ const HAND_PATH = new Path2D(
   'M 0 0 L 0 13.5 L -3.4 10.6 C -4.6 9.6 -6.4 10.2 -6.8 11.7 C -7.1 12.7 -6.7 13.7 -5.9 14.4 L 1.2 21.8 C 2.7 23.3 4.8 24.2 7.0 24.2 L 12.6 24.2 C 16.4 24.2 19.4 21.2 19.4 17.4 L 19.4 9.8 C 19.4 8.3 18.2 7.1 16.7 7.1 C 16.0 7.1 15.4 7.4 14.9 7.8 C 14.6 6.5 13.5 5.6 12.1 5.6 C 11.4 5.6 10.7 5.9 10.2 6.4 C 9.9 5.1 8.8 4.2 7.4 4.2 C 6.6 4.2 5.9 4.5 5.4 5.1 L 5.4 0 C 5.4 -1.5 4.2 -2.7 2.7 -2.7 C 1.2 -2.7 0 -1.5 0 0 Z'
 );
 
-function drawHandCursor(ctx, x, y, prs = 0, alpha = 1) {
+export function drawHandCursor(ctx, x, y, prs = 0, alpha = 1) {
   if (alpha <= 0.01) return;
   ctx.save();
   ctx.globalAlpha *= alpha;
@@ -129,7 +130,7 @@ function strokeTrimmedShapes(ctx, traceP, filterKind = null) {
   }
 }
 
-function drawExactEmblemTrace(ctx, cx, cy, h, traceP, fadeOut) {
+export function drawExactEmblemTrace(ctx, cx, cy, h, traceP, fadeOut, mono = '29, 29, 34') {
   const alpha = clamp(traceP * 6.5) * (1 - fadeOut);
   if (alpha <= 0.004) return;
 
@@ -160,9 +161,9 @@ function drawExactEmblemTrace(ctx, cx, cy, h, traceP, fadeOut) {
 
   // Crisp Deep Graphite-Crimson stroke on the 3 inner N2 monogram shapes (high contrast on white!)
   ctx.save();
-  ctx.shadowColor = `rgba(29, 29, 31, ${0.22 * alpha})`;
+  ctx.shadowColor = `rgba(${mono}, ${0.22 * alpha})`;
   ctx.shadowBlur = 8;
-  ctx.strokeStyle = `rgba(29, 29, 34, ${0.92 * alpha})`;
+  ctx.strokeStyle = `rgba(${mono}, ${0.92 * alpha})`;
   ctx.lineWidth = 7.2;
   strokeTrimmedShapes(ctx, traceP, 'dark');
   ctx.restore();
@@ -365,6 +366,7 @@ export function drawLockupPanel(ctx, t) {
       ctx.scale(sc, sc);
       ctx.translate(-(px + PILL_W / 2), -(py + PILL_H / 2));
       ctx.globalAlpha = clamp(pop * 2.2);
+      if (!ES && !isHero) { const leave = E.inOut(prog(t, 2.56, 2.81)); ctx.translate((i - 2) * 120 * leave, 0); ctx.globalAlpha *= 1 - leave; }
 
       // A. Cooled Elevated Apple White Porcelain Pill (ignites to NexOAuth2 Crimson when "Verify" is clicked!)
       if (heat < 0.995) {
@@ -452,7 +454,7 @@ export function drawLockupPanel(ctx, t) {
       const prs = t >= IT.pillClick && t < IT.pillClick + 0.20
         ? Math.sin(((t - IT.pillClick) / 0.20) * Math.PI)
         : 0;
-      drawHandCursor(ctx, hx, hy, prs, clamp(hp * 2.2));
+      drawHandCursor(ctx, hx + (ES ? 0 : 40 * E.in(prog(t, 2.62, 2.80))), hy + (ES ? 0 : 60 * E.in(prog(t, 2.62, 2.80))), prs, clamp(hp * 2.2) * (ES ? 1 : 1 - prog(t, 2.64, 2.80)));
     }
   }
 }
@@ -468,7 +470,7 @@ const APPLE_PILLS = [
   ['users', 'Member Recovery'],
 ];
 
-function drawAppleHeadline(ctx, t, cy) {
+function drawAppleHeadline(ctx, t, cy, size) {
   const words = ES ? [
     { text: 'Cada', red: false },
     { text: 'miembro.', red: false },
@@ -480,7 +482,7 @@ function drawAppleHeadline(ctx, t, cy) {
     { text: 'Instantly', red: false },
     { text: 'verified.', red: true },
   ];
-  const sz = ES ? 70 : 78;
+  const sz = size || (ES ? 70 : 78);
   sora(ctx, sz, 700);
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
@@ -496,7 +498,8 @@ function drawAppleHeadline(ctx, t, cy) {
 
     ctx.save();
     const yOff = (1 - p) * 26;
-    ctx.globalAlpha = Math.pow(clamp(p * 1.15), 1.3);
+    if (!ES && p < 0.995) ctx.filter = `blur(${((1 - p) * 11 * ctx.getTransform().a).toFixed(1)}px)`;
+    ctx.globalAlpha *= Math.pow(clamp(p * 1.15), 1.3);
 
     const g = ctx.createLinearGradient(0, cy - sz * 0.92, 0, cy + 6);
     if (w.red) {
@@ -515,7 +518,166 @@ function drawAppleHeadline(ctx, t, cy) {
   });
 }
 
+// a block of the sheet arriving: it rises a few pixels while coming into focus
+function enter(ctx, p, rise, draw) {
+  if (p <= 0.004) return;
+  ctx.save();
+  ctx.globalAlpha *= clamp(p * 1.25);
+  if (p < 0.992) ctx.filter = `blur(${((1 - p) * 9 * Math.abs(ctx.getTransform().a)).toFixed(1)}px)`;
+  ctx.translate(0, (1 - p) * rise);
+  draw();
+  ctx.restore();
+}
+// a soft spring that starts from rest and overshoots just a touch
+const spring = x => x <= 0 ? 0 : 1 - Math.exp(-11 * x) * (Math.cos(9.5 * x) + 1.158 * Math.sin(9.5 * x));
+
 export function drawPromptPanel(ctx, t) {
+  if (ES) return drawPromptPanelES(ctx, t);
+  if (t < IT.whipMacro - 0.02 || t > IT.bam + 0.08) return;
+
+  const lockP = E.outBack(prog(t, IT.ringLock, IT.ringLock + 0.40), 1.5);
+  const lockMix = E.inOut(prog(t, IT.ringLock - 0.04, IT.ringLock + 0.28));
+  const pulse = t >= IT.ringLock ? Math.exp(-(t - IT.ringLock) * 4.8) : 0;
+
+  const cw = 660, ch = 492, cx = 960 - cw / 2, cy = 336, r = 52, BIG = 1.14;
+  // the clicked button (same size and place as in the act before) grows into the sheet
+  const gw0 = spring(t - IT.whipMacro), gh0 = spring(t - IT.whipMacro - 0.035);
+  const W0 = PILL_W * 1.028, H0 = PILL_H * 1.028;
+  // the way out: content leaves first, then the sheet folds into the search pill (PILL = where that pill sits at the hand-off)
+  const PILL = { w: 344, h: 56, mid: 533 };
+  const stay = 1 - E.inOut(prog(t, 4.99, 5.17)), fold = E.inOut(prog(t, 5.05, 5.39)), asPill = E.inOut(prog(t, 5.24, 5.405));
+  const sw = lerp(lerp(W0, cw * BIG, gw0) * (1 + 0.012 * pulse), PILL.w, fold), sh = lerp(lerp(H0, ch * BIG, gh0) * (1 + 0.012 * pulse), PILL.h, fold);
+  const mid = lerp(lerp(540, 616, E.inOut(prog(t, IT.headIn - 0.26, IT.headIn + 0.40))), PILL.mid, fold);
+  const sx = 960 - sw / 2, sy = mid - sh / 2, sr = lerp(lerp(23.6, r * BIG, clamp(gh0)), PILL.h / 2, fold);
+  const white = E.inOut(prog(t, IT.whipMacro + 0.005, IT.whipMacro + 0.21));
+
+  ctx.save();
+  if (t >= IT.headIn - 0.02 && stay > 0.005) { ctx.save(); ctx.globalAlpha *= stay; drawAppleHeadline(ctx, t, 268 - 46 * (1 - stay), 74); ctx.restore(); }
+
+  // shell: crimson turns into porcelain while it opens
+  ctx.save();
+  ctx.shadowColor = white < 0.5 ? `rgba(227, 18, 30, ${0.50 * (1 - white * 2) + 0.12})` : `rgba(18, 18, 30, ${0.10 + 0.07 * white})`;
+  ctx.shadowBlur = lerp(50, 90, white); ctx.shadowOffsetY = lerp(12, 36, white);
+  rr(ctx, sx, sy, sw, sh, sr);
+  const body = ctx.createLinearGradient(sx, sy, sx, sy + sh);
+  body.addColorStop(0, '#FFFFFF'); body.addColorStop(1, '#F7F7FA');
+  ctx.fillStyle = body; ctx.fill();
+  if (fold > 0.01) { ctx.shadowColor = 'transparent'; ctx.globalAlpha *= fold; ctx.fillStyle = '#ECECEF'; ctx.fill(); }
+  ctx.restore();
+  if (white < 0.995) {
+    ctx.save(); ctx.globalAlpha *= 1 - white; rr(ctx, sx, sy, sw, sh, sr);
+    const red = ctx.createLinearGradient(sx, sy, sx, sy + sh); red.addColorStop(0, '#FF343C'); red.addColorStop(1, '#D6101C');
+    ctx.fillStyle = red; ctx.fill(); ctx.restore();
+  }
+  rr(ctx, sx + 0.75, sy + 0.75, sw - 1.5, sh - 1.5, sr - 0.75);
+  ctx.strokeStyle = `rgba(0, 0, 0, ${0.07 * white})`; ctx.lineWidth = 1.5; ctx.stroke();
+
+  // the button's own label dissolves into the opening shape
+  const lab = 1 - prog(t, IT.whipMacro, IT.whipMacro + 0.11);
+  if (lab > 0.01) {
+    ctx.save(); ctx.globalAlpha *= lab; ctx.translate(960, mid); ctx.scale(1.028, 1.028);
+    font(ctx, 24.5, 600); const tw = ctx.measureText('Verify').width, x0 = -(27 + 12 + tw) / 2;
+    ICON(ctx, 'shieldcheck', x0, -13.5, 27, '#FFFFFF', 2.2); txt(ctx, 'Verify', x0 + 39, 1, 24.5, '#FFFFFF', 600);
+    ctx.restore();
+  }
+
+  // ---- content, clipped to the shell as it opens
+  ctx.save();
+  rr(ctx, sx, sy, sw, sh, sr); ctx.clip();
+  ctx.globalAlpha *= stay;
+  const k = BIG * lerp(0.90, 1, clamp(gw0)) * lerp(0.9, 1, stay);
+  ctx.translate(960, mid); ctx.scale(k, k); ctx.translate(-960, -(cy + ch / 2));
+
+  const lx = 960, ly = cy + 112;
+  // soft light behind the mark: brand red while checking, emerald once verified
+  const halo = (rgb, a) => { if (a <= 0.01) return; const g = ctx.createRadialGradient(lx, ly, 0, lx, ly, 250); g.addColorStop(0, `rgba(${rgb}, ${0.13 * a})`); g.addColorStop(1, `rgba(${rgb}, 0)`); ctx.fillStyle = g; ctx.fillRect(cx, cy, cw, ch); };
+  halo('227, 18, 30', (1 - lockMix) * white);
+  halo('34, 197, 94', lockMix * (0.85 + 0.9 * pulse));
+
+  // ---- our emblem inside a progress ring
+  const R = 82;
+  const mark = E.outQuint(prog(t, IT.whipMacro + 0.15, IT.whipMacro + 0.58));
+  enter(ctx, mark, 0, () => {
+  ctx.translate(lx, ly); ctx.scale(0.62 + 0.38 * mark, 0.62 + 0.38 * mark); ctx.translate(-lx, -ly);
+  ctx.save();
+  const base = ctx.globalAlpha;
+  ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(lx, ly, R, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(0, 0, 0, 0.06)'; ctx.lineWidth = 5; ctx.stroke();
+  const sweep = E.inOut(prog(t, IT.whipMacro + 0.04, IT.ringLock));
+  ctx.beginPath(); ctx.arc(lx, ly, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0.04, sweep));
+  ctx.strokeStyle = '#E3121E'; ctx.lineWidth = 5; ctx.globalAlpha = base * (1 - lockMix); ctx.stroke();
+  if (lockMix > 0.01) {
+    ctx.globalAlpha = base * lockMix; ctx.beginPath(); ctx.arc(lx, ly, R, 0, Math.PI * 2); ctx.strokeStyle = '#22C55E'; ctx.stroke();
+    if (pulse > 0.02) { ctx.globalAlpha = base * 0.5 * pulse; ctx.beginPath(); ctx.arc(lx, ly, R + (1 - pulse) * 34, 0, Math.PI * 2); ctx.lineWidth = 2.4; ctx.stroke(); }
+  }
+  ctx.restore();
+  if (stay > 0.005) logo(ctx, lx, ly, 126 * (1 + 0.045 * pulse), { alpha: stay, shine: prog(t, IT.ringLock + 0.06, IT.ringLock + 0.85) });
+
+  });
+
+  // emerald badge snaps onto the ring
+  if (t >= IT.ringLock) {
+    const k = Math.max(0, lockP);
+    ctx.save(); ctx.translate(lx + 60, ly + 58); ctx.scale(k, k);
+    ctx.beginPath(); ctx.arc(0, 0, 27, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+    ctx.shadowColor = 'rgba(34, 197, 94, 0.40)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 4;
+    ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2);
+    const eg = ctx.createLinearGradient(-18, -18, 18, 18); eg.addColorStop(0, '#34D399'); eg.addColorStop(1, '#16A34A');
+    ctx.fillStyle = eg; ctx.fill(); ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    checkMark(ctx, 0, 0, 11, '#FFFFFF', E.out(prog(t, IT.ringLock + 0.04, IT.ringLock + 0.28)), 3.4);
+    ctx.restore();
+  }
+
+  const rise = k => E.outQuint(prog(t, IT.whipMacro + k + 0.05, IT.whipMacro + k + 0.51));
+
+  // ---- title and subtitle cross-fade from checking to verified
+  const line = (s, y, size, color, a, dy, head) => { if (a <= 0.01) return; ctx.save(); ctx.globalAlpha *= a; if (head) sora(ctx, size, 700); else font(ctx, size, 600); ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, 960, y + dy); ctx.restore(); };
+  const before = 1 - clamp(lockMix * 2), after = clamp(lockMix * 2 - 1);
+  enter(ctx, rise(0.15), 26, () => {
+  line('Verifying…', cy + 240, 36, '#1D1D1F', before, 0, true);
+  line('Verified', cy + 240, 36, '#1D1D1F', after, (1 - after) * 10, true);
+  });
+  enter(ctx, rise(0.20), 24, () => {
+  line('Checking your Discord session', cy + 280, 19, '#6E6E73', before, 0, false);
+  line('Your @Verified role is active', cy + 280, 19, '#6E6E73', after, (1 - after) * 8, false);
+
+  });
+
+  // ---- grouped list, iOS style: each check lands on its own tick
+  const rows = [['discord', 'Discord account', 'Confirmed'], ['mail', 'Email address', 'Verified'], ['radar', 'VPN and alt signals', 'Clear']];
+  const gx = cx + 36, gw = cw - 72, gy = cy + 314, rh = 48;
+  enter(ctx, rise(0.24), 30, () => { rr(ctx, gx, gy, gw, rh * 3 + 8, 24); ctx.fillStyle = '#F1F1F5'; ctx.fill(); });
+  rows.forEach(([ic, label, value], i) => enter(ctx, rise(0.28 + i * 0.055), 28, () => {
+    const y = gy + 4 + i * rh + rh / 2;
+    const at = IT.pillsIn + i * 0.075;
+    const done = E.outQuint(prog(t, at, at + 0.30));
+    if (i) { ctx.fillStyle = 'rgba(0, 0, 0, 0.07)'; ctx.fillRect(gx + 62, y - rh / 2, gw - 82, 1); }
+    ICON(ctx, ic, gx + 24, y - 10, 20, ic === 'discord' ? '#5865F2' : '#E3121E', 2.1);
+    txt(ctx, label, gx + 62, y + 0.5, 17, '#1D1D1F', 700);
+    const mx = gx + gw - 32;
+    if (done < 0.99) { ctx.save(); ctx.globalAlpha *= 1 - done; ctx.beginPath(); ctx.arc(mx, y, 10, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(0, 0, 0, 0.14)'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore(); }
+    if (done > 0.01) {
+      ctx.save(); ctx.globalAlpha *= done;
+      txt(ctx, value, mx - 22 + (1 - done) * 8, y + 0.5, 15.5, '#15803D', 700, 'right');
+      ctx.translate(mx, y); ctx.scale(0.6 + 0.4 * done, 0.6 + 0.4 * done);
+      ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI * 2); ctx.fillStyle = '#22C55E'; ctx.fill();
+      checkMark(ctx, 0, 0, 6, '#FFFFFF', done, 2.4);
+      ctx.restore();
+    }
+  }));
+
+  ctx.restore();
+
+  // the real search pill, drawn in place, so the swap to its own panel cannot be seen
+  if (asPill > 0.005) {
+    const q = PILL.w / 380;
+    ctx.save(); ctx.globalAlpha *= asPill; ctx.translate(960 - 550 * q, PILL.mid - 250 * q); ctx.scale(q, q); searchDraw(ctx, 5.40); ctx.restore();
+  }
+  ctx.restore();
+}
+
+// previous capsule design, still used by the Spanish version
+function drawPromptPanelES(ctx, t) {
   if (t < IT.whipMacro - 0.02 || t > IT.bam + 0.08) return;
 
   const capIn = E.outExpo(prog(t, IT.whipMacro, IT.whipMacro + 0.48));
@@ -802,6 +964,14 @@ const POST_WHIP_KEYS = [
   IK(5.42,  [960, 555], D0 * 0.50,  0.0,  0.0, 1.2),
 ];
 
+const MORPH_KEYS = [
+  IK(2.82,  [960, 540], D0 * 0.880,  0.0,  0.7, 0.0),
+  IK(3.46,  [960, 545], D0 * 0.925,  0.0,  0.4, 0.0),
+  IK(4.25,  [960, 548], D0 * 0.965, -1.1,  0.9, 0.3),
+  IK(5.06,  [960, 545], D0 * 0.932, -0.3,  0.4, 0.15),
+  IK(5.42,  [960, 540], D0 * 0.930,  0.0,  0.0, 0.0),
+];
+
 export function getIntroCameraKeys(t) {
-  return t < IT.whipMacro ? PRE_WHIP_KEYS : POST_WHIP_KEYS;
+  return t < IT.whipMacro ? PRE_WHIP_KEYS : ES ? POST_WHIP_KEYS : MORPH_KEYS;
 }

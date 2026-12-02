@@ -7,6 +7,8 @@ import { APP, LAYERS, setImages, toWin } from './app.js';
 import { C, E, clamp, lerp, prog, hash, rr, rgba, font, sora, txt, spaced, ICON, logo, wordmark, setLogo, ES, tr } from './lib.js';
 import { btn } from './ui.js';
 import { searchDraw, SW, SH } from './search.js';
+import { drawPricing } from './pricing.js';
+import { drawEndCard } from './endcard.js';
 import { IW, IH, IT, drawLockupPanel, drawPromptPanel, createIntroRig, getIntroCameraKeys } from './intro.js';
 
 const Q = new URLSearchParams(location.search);
@@ -75,10 +77,10 @@ const bgWord = { w: 3800, h: 800, tex: 1, draw(ctx, t) {
 } };
 const wordP = new Panel(bgWord, { pos: [0, 1.4, -22], margin: 0, dyn: [TL.search.pill - 0.1, WIN_END], vis: [TL.search.pill - 0.1, WIN_END + 0.2] }); wordP.group.scale.setScalar(1.75);
 // Legacy floating search panel: kept for reference but bypassed by the final cut in timeline.js (CUT 5.20–9.60 s).
-const searchP = new Panel({ w: SW, h: SH, tex: 2, draw: searchDraw }, { dyn: [TL.search.pill - 0.05, TL.win.in[1]], vis: [TL.search.pill - 0.05, TL.win.in[1]], margin: 40 });
+const searchP = new Panel({ w: SW, h: SH, tex: 2, draw: searchDraw }, { dyn: [TL.search.pill - (ES ? 0.05 : 0.14), TL.win.in[1]], vis: [TL.search.pill - (ES ? 0.05 : 0.14), TL.win.in[1]], margin: 40 });
 // cinema intro panels (lockup + molten pills, and 3x ultra-sharp macro rim-lit dark-glass prompt UI) & fluted glass shader rig
 const lockupP = new Panel({ w: IW, h: IH, tex: 2, draw: drawLockupPanel }, { pos: [0, 0, 0], margin: 0, dyn: [0, IT.whipMacro + 0.02], vis: [0, IT.whipMacro - 0.001] });
-const promptP = new Panel({ w: IW, h: IH, tex: 3, draw: drawPromptPanel }, { pos: [0, 0, 0], margin: 0, dyn: [IT.whipMacro - 0.02, IT.bam + 0.08], vis: [IT.whipMacro, IT.bam + 0.08] });
+const promptP = new Panel({ w: IW, h: IH, tex: 3, draw: drawPromptPanel }, { pos: [0, 0, 0], margin: 0, dyn: [IT.whipMacro - 0.02, IT.bam + 0.08], vis: [IT.whipMacro - 0.02, IT.bam + 0.08] });
 
 // pieces that lift out of the page: { def, at:[x,y] page coords (centre), t:[in,out], z, s, spread }
 const LIFT = LAYERS.map(L => { const p = new Panel(L.def, { dyn: [L.t[0] - 0.2, L.t[1] + 0.2], vis: [L.t[0] - 0.05, L.t[1] + 0.05], margin: 40 }); p.cfg = { z: 1.6, s: 1, spread: [0, 0], ...L }; return p; });
@@ -136,6 +138,8 @@ const KEYS = [
   K(76.95, CTR, 13.5, -6, 2), K(78.15, [760, 620], 13.5, 6, 2), K(79.35, [1320, 900], 14.5, -6, 2), K(80.3, CTR, 13.2, 3, 2), K(81.6, CTR, 19, 0, 2),
   K(82.4, CTR, 34, 0, 3, 8), K(DUR, CTR, 44, 0, 3, 4),
 ];
+// English hand-off from the intro: the camera is already on the search pill, no long dive from far away
+if (!ES) KEYS.splice(1, 2, KW(5.3, [550, 252], 20.6, -3, 2, 3), KW(5.55, [550, 262], 20, -4, 2.5, 3));
 function herm(keys, t, f) {
   const n = keys.length; if (t <= keys[0].t) return f(keys[0]); if (t >= keys[n - 1].t) return f(keys[n - 1]);
   let i = 0; while (keys[i + 1].t <= t) i++;
@@ -158,28 +162,28 @@ function setCamera(t) {
 
 // ---------------------------------------------------------------- world animation (per sub-frame)
 function animate(t) {
-  const on = E.outQuint(prog(t, TL.win.in[0], TL.win.in[1])), off = 1 - E.inOut(prog(t, TL.pricing[0] - 0.2, TL.pricing[0] + 0.6));
+  const on = E.outQuint(prog(t, TL.win.in[0], TL.win.in[1])), off = 1 - E.inOut(prog(t, TL.pricing[0] - (ES ? 0.2 : 0.3), TL.pricing[0] + (ES ? 0.6 : 0.14)));
   const winOp = E.out(prog(t, TL.win.in[0], TL.win.in[0] + 0.12));
   const studioOn = prog(t, IT.bam, IT.bam + 0.45);
   appP.opacity = winOp * off;
-  appP.group.position.set(0, (1 - on) * -0.85, (1 - on) * -5.8);
+  appP.group.position.set(0, (1 - on) * -0.85, (1 - on) * -5.8 - (!ES && t > TL.pricing[0] - 1 ? (1 - off) * 7 : 0));
   appP.group.rotation.set((1 - on) * 0.22, (1 - on) * -0.28, 0);
   appP.group.scale.setScalar(0.76 + 0.24 * on);
   const D = darkAt(t);
-  refl.material.uniforms.uA.value = on * off * (1 + 0.9 * D); floor.material.uniforms.uA.value = on * (0.4 + 0.6 * off) * (1 + 0.6 * D); pmat.uniforms.uA.value = studioOn * D * (0.35 + 0.65 * on);
+  refl.material.uniforms.uA.value = on * off * (1 + 0.9 * D); floor.material.uniforms.uA.value = on * (ES ? 0.4 + 0.6 * off : off) * (1 + 0.6 * D); pmat.uniforms.uA.value = studioOn * D * (0.35 + 0.65 * on);
   const searchWordDip = 1 - E.inOut(prog(t, 8.86, 9.04)) * (1 - E.inOut(prog(t, 9.35, 9.70)));
   wordP.opacity = prog(t, TL.search.pill, TL.search.pill + 0.8) * searchWordDip * off * 0.9;
-  { const S = TL.search, a = E.outBack(prog(t, S.pill, S.pill + 0.7), 1.25), ex = E.inOut(prog(t, S.open + 0.08, S.open + 0.30)), mo = Math.sin(Math.PI * prog(t, S.morph[0], S.card + 0.45));
+  { const S = TL.search, a = ES ? E.outBack(prog(t, S.pill, S.pill + 0.7), 1.25) : 1, ex = E.inOut(prog(t, S.open + 0.08, S.open + 0.30)), mo = Math.sin(Math.PI * prog(t, S.morph[0], S.card + 0.45));
     searchP.group.position.set(0, ex * 0.25, ex * 4.4);
     searchP.group.rotation.set((1 - clamp(a)) * -1.0 + 0.2 * mo - ex * 0.08, 0.1 * mo - (1 - clamp(a)) * 0.25, 0);
     searchP.group.scale.setScalar((0.86 + 0.14 * a) * (1 + 0.34 * ex));
-    searchP.opacity = clamp(prog(t, S.pill, S.pill + 0.3)) * Math.pow(1 - ex, 1.5); }
+    searchP.opacity = clamp(ES ? prog(t, S.pill, S.pill + 0.3) : t >= IT.bam ? 1 : 0) * Math.pow(1 - ex, 1.5); }
   // Intro 3D panels
   lockupP.opacity = t < IT.whipMacro ? 1 : 0;
   { const pOut = E.in(prog(t, IT.bam - 0.05, IT.bam + 0.03));
     promptP.group.position.set(0, 0, 0);
     promptP.group.rotation.set(0, 0, 0);
-    promptP.opacity = t >= IT.whipMacro ? (1 - pOut) : 0; }
+    promptP.opacity = t >= IT.whipMacro ? (ES ? 1 - pOut : t < IT.bam ? 1 : 0) : 0; }
   LIGHTS.forEach((s, i) => { s.material.opacity = studioOn * s.base * lerp(on, 3.2, D) * (0.9 + 0.12 * Math.sin(t * 1.7 + i * 2)); });
   pmat.uniforms.uTime.value = t;
   scene.updateMatrixWorld();
@@ -217,9 +221,9 @@ function lit(x, draw, glow = 0.6, r = 24, soft = 0) {   // soft: extra blur of t
 }
 const after = (t, a, k) => t < a ? 0 : Math.exp(-(t - a) * k);
 // impacts of the opening: subtle lens chromatic pulse on key beats + crisp punch on whip & BAM
-const kick = t => 0.16 * after(t, 0.44, 11) + 0.22 * after(t, IT.pillClick, 10) + 0.34 * after(t, IT.whipMacro, 12) + 0.26 * after(t, IT.ringLock, 10) + 0.85 * after(t, IT.bam, 11);
+const kick = t => 0.16 * after(t, 0.44, 11) + 0.22 * after(t, IT.pillClick, 10) + (ES ? 0.34 : 0.03) * after(t, IT.whipMacro, 12) + 0.26 * after(t, IT.ringLock, 10) + (ES ? 0.85 : 0.04) * after(t, IT.bam, 11);
 function drawIntro(x, t) {
-  if (t < IT.bam - 0.08 || t >= IT.bam + 0.42) return;
+  if (!ES || t < IT.bam - 0.08 || t >= IT.bam + 0.42) return;
   // Soft pearlescent studio veil bridging Act 3 smoothly into the floating search pill
   const fl = 0.55 * Math.min(1, (t - IT.bam + 0.06) / 0.06) * Math.exp(-Math.max(0, t - IT.bam - 0.03) * 8.5);
   if (fl > 0.002) {
@@ -249,7 +253,8 @@ function drawOverlay(t) {
   }
   // ---- pricing (from nexoauth2.com/pricing)
   const [p0, p1] = TL.pricing;
-  if (t >= p0 - 0.1 && t < p1 + 0.5) {
+  if (!ES) drawPricing(x, t, { p0, p1, px: PX, ink: INK, ink2: INK2 });
+  else if (t >= p0 - 0.1 && t < p1 + 0.5) {
     const fo = E.inOut(prog(t, p1 - 0.3, p1 + 0.3)); x.save(); x.globalAlpha = 1 - fo; x.translate(960, 540); x.scale(1 - 0.06 * fo, 1 - 0.06 * fo); x.translate(-960, -540);
     const kp = E.outQuint(prog(t, p0 + 0.05, p0 + 0.5)); font(x, 18, 800); x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillStyle = rgba('#E3121E', kp); spaced(x, ES ? 'PRECIOS' : 'PRICING', 960, 178 + (1 - kp) * 12, 6, 'center');
     headline(x, ES ? 'Precios simples para cada comunidad.' : 'Simple pricing for every community.', 960, 262, ES ? 56 : 60, p0 + 0.1, t);
@@ -287,7 +292,8 @@ function drawOverlay(t) {
   }
   // ---- CTA
   const c0 = TL.cta;
-  if (t >= c0 - 0.2) {
+  if (!ES) drawEndCard(x, t, { c0, dur: DUR, px: PX, ink: INK, ink2: INK2, lit });
+  else if (t >= c0 - 0.2) {
     const sc = E.inOut(prog(t, c0 - 0.2, c0 + 0.9)); const g = x.createRadialGradient(960, 330, 0, 960, 420, 980); g.addColorStop(0, `rgba(255,59,59,${lerp(0.09, 0.2, DK) * sc})`); g.addColorStop(0.45, `rgba(255,70,70,${lerp(0.04, 0.07, DK) * sc})`); g.addColorStop(1, 'rgba(255,120,120,0)'); x.fillStyle = g; x.fillRect(0, 0, 1920, 1080);
     { const e = E.outQuint(prog(t, c0 + 0.05, c0 + 0.95)), sc = lerp(0.45, 1, e);   // the mark rises out of the background into focus (as in the opening)
       if (e > 0) lit(x, c => { c.globalAlpha = clamp(e * 1.4); if (e < 1) c.filter = `blur(${((1 - e) * 22).toFixed(1)}px)`; c.translate(960, 300); c.scale(sc, sc); c.translate(-960, -300);
@@ -394,7 +400,7 @@ function renderSub(t, jx, jy, seed) {
   finalP.u.uFocus.value = FOCUS; finalP.u.uAp.value = apQ; finalP.u.uMax.value = maxQ; finalP.u.uSeed.value = seed;
   finalP.u.uCA.value = 0.004 + 0.018 * kick(t); finalP.u.uWorld.value = 1; finalP.u.uBloom.value = lerp(0.12, 0.34, D); finalP.u.uVig.value = lerp(0.10, 0.34, D) * (1 - 0.35 * inIntro);
   { const f = lerp(0.961, 0.012, D); finalP.u.uFadeC.value.set(f, f, f + 0.008 * (1 - D)); }
-  finalP.u.uFade.value = E.inOut(prog(t, 0, 0.32)) * (1 - E.inOut(prog(t, DUR - 0.9, DUR - 0.05)));
+  finalP.u.uFade.value = E.inOut(prog(t, 0, 0.32)) * (1 - E.inOut(prog(t, DUR - (ES ? 0.9 : 0.4), DUR - 0.05)));
   run(finalP, rtFinal);
   accP.u.uW.value = 1 / SUB; renderer.setRenderTarget(rtAcc); renderer.autoClear = false; renderer.render(accP.s, fsCam); renderer.autoClear = true;
 }

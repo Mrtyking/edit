@@ -53,13 +53,13 @@ export const TL = {
 
 // big Apple-style statements between chapters (the window behind goes soft)
 export const CARDS = ES ? [
-  { t: [18.85, 20.05], a: 'Conecta tu propio bot.', b: 'Tu app de Discord. Tu marca. Tus servidores.' },
+  { t: [18.85, 20.05], a: 'Conecta tu propio bot.', b: 'Tu app de Discord. Tu espacio. Aislado.' },
   { t: [26.95, 28.05], a: 'Diseña cada píxel.', b: '70 componentes · 40 plantillas de página' },
   { t: [35.35, 36.4], a: 'Publica en Discord.', b: 'Embeds con botones, con tu propia marca.' },
   { t: [47.75, 48.9], a: 'Y luego, un clic.', b: 'Esto es lo que ven tus miembros.' },
   { t: [58.75, 59.85], a: 'Conoce a cada miembro.', b: 'Señales reales, no suposiciones.' },
 ] : [
-  { t: [18.85, 20.05], a: 'Bring your own bot.', b: 'Your Discord app. Your brand. Your servers.' },
+  { t: [18.85, 20.05], a: 'Bring your own bot.', b: 'Your Discord app. Your workspace. Isolated.' },
   { t: [26.95, 28.05], a: 'Design every pixel.', b: '70 components · 40 page presets' },
   { t: [35.35, 36.4], a: 'Publish to Discord.', b: 'Embeds with buttons, in your brand.' },
   { t: [47.75, 48.9], a: 'Then, one click.', b: 'This is what your members see.' },
