@@ -1,1 +1,1 @@
-2 dic 2026 - v17.0: apertura completa en estudio blanco estilo Apple (trazo vectorial carmesí/grafito del logo, pills de porcelana blanca con botón rojo Verify, cápsula Dynamic Island blanca de Nova Arcade y transición continua al buscador nexoauth2)
+2 dic 2026 - v18.0: transición 3D limpia entre la tarjeta de búsqueda y la ventana web (sin superposición ni transparencia fantasma) + arreglo musical dinámico de MONTAGEM ALQUIMIA sincronizado a los drops, filtros de tensión, subidas en tarjetas/lifts 3D y golpes sub-graves en los 91.0 s

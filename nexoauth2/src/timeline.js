@@ -21,7 +21,7 @@ export const TL = {
   intro: { spark: [0.2, 0.68], hit: 0.68, zoom: [1.45, 1.78], pulse: [2.1, 2.42], burst: 2.5, ask: [2.9, 4.2], hmm: [4.45, 5.1], bam: 5.42 },
   // legacy floating-search timings: skipped by CUT, kept so old audio cues and scene timing can still be resolved
   search: { pill: 5.48, field: 6.05, type: [6.35, 7.0], sugg: 7.12, click: 7.85, morph: [7.95, 8.2], card: 8.18, open: 8.8 },
-  win: { in: [8.92, 9.62] },                       // the browser window arrives with the site
+  win: { in: [9.08, 9.64] },                       // the browser window arrives cleanly right as the search card clears
   landing: { hero: 9.65, mock: 10.5, lift: [11.0, 12.3], click: 12.55 },
   signup: { name: [13.35, 13.75], ws: [13.8, 14.2], mail: [14.25, 14.8], pass: [14.85, 15.15], pass2: [15.2, 15.5], agree: 15.75, cf: [15.8, 16.25], create: 16.65, busy: [16.7, 17.2] },
   dash0: { bots: 18.55 },
@@ -69,7 +69,7 @@ export const CAPS = [
   { t: [79.3, 82.1], k: 'BOT TRANSFER', a: 'Hand a bot over with everything it has.' },
 ];
 // giant word drifting behind the window, per chapter
-export const WORDS = [[5.7, 'SEARCH'], [9.6, 'START'], [18.9, 'BOTS'], [27.0, 'DESIGN'], [35.4, 'EMBEDS'], [42.8, 'LOGS'], [47.8, 'VERIFY'], [58.8, 'MEMBERS'],
+export const WORDS = [[5.7, 'SEARCH'], [9.10, 'START'], [18.9, 'BOTS'], [27.0, 'DESIGN'], [35.4, 'EMBEDS'], [42.8, 'LOGS'], [47.8, 'VERIFY'], [58.8, 'MEMBERS'],
   [63.4, 'SECURITY'], [66.4, 'WORLD'], [69.8, 'TRACE'], [73.0, 'INSIGHT'], [76.8, 'TOOLS'], [79.2, 'TRANSFER']];
 
 // studio light per chapter, Apple-style: 0 = white studio, 1 = graphite (charcoal black). Each change crossfades over 0.8 s,

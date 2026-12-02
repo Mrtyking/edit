@@ -158,15 +158,22 @@ function setCamera(t) {
 
 // ---------------------------------------------------------------- world animation (per sub-frame)
 function animate(t) {
-  const on = E.outExpo(prog(t, TL.win.in[0], TL.win.in[1])), off = 1 - E.inOut(prog(t, TL.pricing[0] - 0.2, TL.pricing[0] + 0.6));
+  const on = E.outQuint(prog(t, TL.win.in[0], TL.win.in[1])), off = 1 - E.inOut(prog(t, TL.pricing[0] - 0.2, TL.pricing[0] + 0.6));
+  const winOp = E.out(prog(t, TL.win.in[0], TL.win.in[0] + 0.12));
   const studioOn = prog(t, IT.bam, IT.bam + 0.45);
-  appP.opacity = on * off; appP.group.position.set(0, 0, (1 - on) * -6); appP.group.rotation.set((1 - on) * 0.25, (1 - on) * -0.35, 0);
+  appP.opacity = winOp * off;
+  appP.group.position.set(0, (1 - on) * -0.85, (1 - on) * -5.8);
+  appP.group.rotation.set((1 - on) * 0.22, (1 - on) * -0.28, 0);
+  appP.group.scale.setScalar(0.76 + 0.24 * on);
   const D = darkAt(t);
   refl.material.uniforms.uA.value = on * off * (1 + 0.9 * D); floor.material.uniforms.uA.value = on * (0.4 + 0.6 * off) * (1 + 0.6 * D); pmat.uniforms.uA.value = studioOn * D * (0.35 + 0.65 * on);
-  wordP.opacity = prog(t, TL.search.pill, TL.search.pill + 0.8) * off * 0.9;
-  { const S = TL.search, a = E.outBack(prog(t, S.pill, S.pill + 0.7), 1.25), ex = E.inOut(prog(t, S.open + 0.08, S.open + 0.62)), mo = Math.sin(Math.PI * prog(t, S.morph[0], S.card + 0.45));
-    searchP.group.position.set(0, 0, ex * 3.4); searchP.group.rotation.set((1 - clamp(a)) * -1.0 + 0.2 * mo, 0.1 * mo - (1 - clamp(a)) * 0.25, 0); searchP.group.scale.setScalar(0.86 + 0.14 * a);
-    searchP.opacity = clamp(prog(t, S.pill, S.pill + 0.3)) * (1 - ex); }
+  const searchWordDip = 1 - E.inOut(prog(t, 8.86, 9.04)) * (1 - E.inOut(prog(t, 9.35, 9.70)));
+  wordP.opacity = prog(t, TL.search.pill, TL.search.pill + 0.8) * searchWordDip * off * 0.9;
+  { const S = TL.search, a = E.outBack(prog(t, S.pill, S.pill + 0.7), 1.25), ex = E.inOut(prog(t, S.open + 0.08, S.open + 0.30)), mo = Math.sin(Math.PI * prog(t, S.morph[0], S.card + 0.45));
+    searchP.group.position.set(0, ex * 0.25, ex * 4.4);
+    searchP.group.rotation.set((1 - clamp(a)) * -1.0 + 0.2 * mo - ex * 0.08, 0.1 * mo - (1 - clamp(a)) * 0.25, 0);
+    searchP.group.scale.setScalar((0.86 + 0.14 * a) * (1 + 0.34 * ex));
+    searchP.opacity = clamp(prog(t, S.pill, S.pill + 0.3)) * Math.pow(1 - ex, 1.5); }
   // Intro 3D panels
   lockupP.opacity = t < IT.whipMacro ? 1 : 0;
   { const pOut = E.in(prog(t, IT.bam - 0.05, IT.bam + 0.03));
