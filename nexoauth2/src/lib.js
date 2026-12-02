@@ -212,6 +212,7 @@ export function ICON(ctx, name, x, y, size, color, lw = 2) {
 // The hexagon ring is six red bars with gaps at the corners; the black core carries the N2 monogram.
 // For the end card the art is cut into 7 pieces (6 bars + core) so it can be built piece by piece.
 let LOGO = null; const LC = { x: 275, y: 313, core: 224 };
+export const logoImage = () => LOGO;
 const PIECES = [];
 export function setLogo(img) {
   LOGO = img; const W = img.width, H = img.height;

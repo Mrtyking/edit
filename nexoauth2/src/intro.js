@@ -225,7 +225,7 @@ export function drawLockupPanel(ctx, t) {
       logo(ctx, emblemCX, LK.cy, LK.logoH, {
         glow: 0.55 * solidP,
         shine: prog(t, 0.72, 1.20),
-        alpha: solidP,
+        alpha: solidP * (ES ? 1 : E.inOut(clamp((emblemCX - 90) / 300))),
       });
       ctx.restore();
     }
@@ -323,6 +323,7 @@ export function drawLockupPanel(ctx, t) {
     wb.fillRect(0, 0, 920, 240);
     wb.globalCompositeOperation = 'source-over';
 
+    ctx.save(); if (!ES) ctx.globalAlpha *= E.inOut(clamp((1400 - wordLeftX) / 300));
     ctx.drawImage(WORD_BUF, wordLeftX - 40, LK.cy - 120);
     if (wProg < 0.98) {
       ctx.save();
@@ -330,6 +331,7 @@ export function drawLockupPanel(ctx, t) {
       ctx.drawImage(WORD_BLUR_BUF, wordLeftX - 40, LK.cy - 120);
       ctx.restore();
     }
+    ctx.restore();
   }
 
   // ---- 4. Act 2 (1.24s – 2.82s): 5 Luminous Crimson Pills Cool Center-Out Into Apple Porcelain Glass!
@@ -338,16 +340,28 @@ export function drawLockupPanel(ctx, t) {
     const py = LK.cy - PILL_H / 2;
 
     ctx.save();
-    ctx.beginPath();
-    ctx.rect(Math.max(0, gapLeft), py - 90, Math.min(IW, gapRight) - Math.max(0, gapLeft), PILL_H + 180);
-    ctx.clip();
+    // where pill i starts: side by side (English) so none ever covers another
+    const from = i => 960 - PILL_W * 0.5 + (i - 2) * (ES ? 88 : PILL_W + 12);
+    if (ES) {
+      ctx.beginPath();
+      ctx.rect(Math.max(0, gapLeft), py - 90, Math.min(IW, gapRight) - Math.max(0, gapLeft), PILL_H + 180);
+      ctx.clip();
+    } else {
+      const lo = lerp(from(0), rowLeft, splitP), hi = lerp(from(4), rowLeft + 4 * (PILL_W + PILL_GAP), splitP) + PILL_W;
+      const l = gapLeft + 8, r = gapRight - 8, k = clamp((r - l) / (hi - lo)), c = (lo + hi) / 2, half = (hi - lo) * k / 2;
+      const to = clamp(c, l + half, r - half);
+      if (k < 0.9995 || Math.abs(to - c) > 0.5) {
+        ctx.translate(to, LK.cy); ctx.scale(k, k); ctx.translate(-c, -LK.cy);
+        ctx.globalAlpha *= clamp((k - 0.05) * 4.5);
+      }
+    }
 
     PILL_ITEMS.forEach(([ic, label], i) => {
-      const tBorn = IT.splitStart + 0.02 + i * 0.084;
+      const tBorn = IT.splitStart + 0.02 + (ES ? i * 0.084 : Math.abs(i - 2) * 0.045);
       if (t < tBorn) return;
       const pop = E.outBack(prog(t, tBorn, tBorn + 0.25), 1.25);
       const finalX = rowLeft + i * (PILL_W + PILL_GAP);
-      const px = lerp(960 - PILL_W * 0.5 + (i - 2) * 88, finalX, splitP);
+      const px = lerp(from(i), finalX, splitP);
 
       const distFromCenter = Math.abs(i - 2);
       const cool = E.inOut(prog(t, IT.pillCool + distFromCenter * 0.082, IT.pillCool + 0.30 + distFromCenter * 0.082));
@@ -365,7 +379,7 @@ export function drawLockupPanel(ctx, t) {
       ctx.translate(px + PILL_W / 2, py + PILL_H / 2);
       ctx.scale(sc, sc);
       ctx.translate(-(px + PILL_W / 2), -(py + PILL_H / 2));
-      ctx.globalAlpha = clamp(pop * 2.2);
+      ctx.globalAlpha *= clamp(pop * 2.2);
       if (!ES && !isHero) { const leave = E.inOut(prog(t, 2.56, 2.81)); ctx.translate((i - 2) * 120 * leave, 0); ctx.globalAlpha *= 1 - leave; }
 
       // A. Cooled Elevated Apple White Porcelain Pill (ignites to NexOAuth2 Crimson when "Verify" is clicked!)

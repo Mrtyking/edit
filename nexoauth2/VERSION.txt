@@ -1,1 +1,1 @@
-2 dic 2026 - v21.9: voz femenina en inglés (en-US-AvaNeural) y mezcla 4 actos MONTAGEM ALQUIMIA sincronizadas cuadro a cuadro con el nuevo intro, precios y las 3 frases del cierre cinético ("Verification, reimagined.", "Protect your server today.", "nexoauth2.com")
+2 dic 2026 - v24.1: voces finales y mezcla de 97.50s (en-US-AvaNeural + MONTAGEM ALQUIMIA sin choques vocales) sincronizadas con la nueva cápsula nexoauth2.com y los créditos interactivos de roniel227 en Discord

@@ -8,6 +8,7 @@ import { C, E, clamp, lerp, prog, hash, rr, rgba, font, sora, txt, spaced, ICON,
 import { btn } from './ui.js';
 import { searchDraw, SW, SH } from './search.js';
 import { drawPricing } from './pricing.js';
+import { drawOutro, endCardWithExit, setAvatar, setBanner } from './outro.js';
 import { drawEndCard } from './endcard.js';
 import { IW, IH, IT, drawLockupPanel, drawPromptPanel, createIntroRig, getIntroCameraKeys } from './intro.js';
 
@@ -292,7 +293,7 @@ function drawOverlay(t) {
   }
   // ---- CTA
   const c0 = TL.cta;
-  if (!ES) drawEndCard(x, t, { c0, dur: DUR, px: PX, ink: INK, ink2: INK2, lit });
+  if (!ES) { endCardWithExit(x, t, PX, RW, RH, c => drawEndCard(c, t, { c0, dur: 91.0, px: PX, ink: INK, ink2: INK2, lit })); drawOutro(x, t, PX); }
   else if (t >= c0 - 0.2) {
     const sc = E.inOut(prog(t, c0 - 0.2, c0 + 0.9)); const g = x.createRadialGradient(960, 330, 0, 960, 420, 980); g.addColorStop(0, `rgba(255,59,59,${lerp(0.09, 0.2, DK) * sc})`); g.addColorStop(0.45, `rgba(255,70,70,${lerp(0.04, 0.07, DK) * sc})`); g.addColorStop(1, 'rgba(255,120,120,0)'); x.fillStyle = g; x.fillRect(0, 0, 1920, 1080);
     { const e = E.outQuint(prog(t, c0 + 0.05, c0 + 0.95)), sc = lerp(0.45, 1, e);   // the mark rises out of the background into focus (as in the opening)
@@ -436,6 +437,8 @@ async function decodeGif(buf) {
   await document.fonts.load('500 40px JBM');
   const load = src => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
   const lg = await load('assets/logo.png'); if (lg) setLogo(lg);
+  const av = await load('assets/avatar.png'); if (av) setAvatar(av);
+  const bnr = await load('assets/banner.png'); if (bnr) setBanner(bnr);
   // the embed GIF (optional, assets/embed.gif): every frame decoded once, already composited, with its own delay
   let embedGif = null; try { const r = await fetch('assets/embed.gif'); if (r.ok && 'ImageDecoder' in window) embedGif = await decodeGif(await r.arrayBuffer()); } catch (e) { console.warn('embed.gif:', e.message); }
   setImages({ logo: lg, embedGif });

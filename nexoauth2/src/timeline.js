@@ -1,6 +1,6 @@
 // Every timing of the NexOAuth2 promo, in seconds of the final video. Picture (src/*.js) and sound (audio.py) both read these.
 import { ES } from './i18n.js';
-export const FPS = 60, DUR = 91.0;
+export const FPS = 60, DUR = ES ? 91.0 : 97.5;      // the English cut adds the roniel227 credits after the end card
 
 // Full 91.0 s timeline: 3D intro (0.00–5.42 s) → floating search bar (5.42–9.60 s) → product window (9.60–91.0 s).
 export const CUT = null;
