@@ -1,1 +1,1 @@
-2 dic 2026 - v16.0: paleta de la intro adaptada 100% a la marca NexOAuth2 (rojo carmesí puro, blanco diamante y grafito ahumado en trazo del logo, pills incandescentes y luz de estudio, eliminando los tonos naranjas/amarillos de la referencia)
+2 dic 2026 - v17.0: apertura completa en estudio blanco estilo Apple (trazo vectorial carmesí/grafito del logo, pills de porcelana blanca con botón rojo Verify, cápsula Dynamic Island blanca de Nova Arcade y transición continua al buscador nexoauth2)

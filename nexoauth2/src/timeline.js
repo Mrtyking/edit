@@ -74,7 +74,7 @@ export const WORDS = [[5.7, 'SEARCH'], [9.6, 'START'], [18.9, 'BOTS'], [27.0, 'D
 
 // studio light per chapter, Apple-style: 0 = white studio, 1 = graphite (charcoal black). Each change crossfades over 0.8 s,
 // always under a title card or a big move so it reads as the lights changing, not a cut. A third number sets a faster change (the intro's bam).
-export const THEME = [[0, 1], [5.42, 0, 0.06], [18.85, 1], [26.95, 0], [35.35, 1], [47.75, 0], [58.75, 1], [81.9, 0], [85.2, 1]];
+export const THEME = [[0, 0], [18.85, 1], [26.95, 0], [35.35, 1], [47.75, 0], [58.75, 1], [81.9, 0], [85.2, 1]];
 export function darkAt(t) {
   let v = THEME[0][1];
   for (let i = 1; i < THEME.length; i++) { const [ts, d, dur = 0.8] = THEME[i]; if (t < ts) break; const p = Math.min(1, (t - ts) / dur), e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; v += (d - v) * e; }

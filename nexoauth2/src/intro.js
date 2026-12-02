@@ -1,34 +1,33 @@
-﻿// Kinetic 3D intro (0.00s – 5.20s), tailored 100% for Discord verification (zero AI-chat / search bars):
-//   Act 1 (0.06s – 1.22s): Pure OLED studio with soft corner glow + pixel-exact neon silhouette trace of
-//                          the official NexOAuth2 emblem → solid metallic mark + luminous wipe of "NexOAuth2"
-//   Act 2 (1.22s – 2.82s): [Emblem] & "NexOAuth2" part cleanly as 5 incandescent bars expand and cool into
-//                          sleek frosted-glass Discord feature pills; white hand cursor clicks "Verify"
-//   Act 3 (2.82s – 5.20s): Kinetic 3D whip-zoom into a rim-lit Discord Verification Gate ("Nova Arcade"):
-//                          live OAuth2, Anti-VPN & Anti-Alt checks snap to green Passed → "@Verified" role
-//                          assigned → seamless 5.20s studio flash into the 3D nexoauth2.com browser window.
+﻿// Apple White Studio 3D Intro (0.00s – 5.42s), unified 1:1 with NexOAuth2's studio aesthetic:
+//   Act 1 (0.18s – 1.24s): Clean Apple white studio sweep + precision Trim-Paths crimson vector trace
+//                          of the official NexOAuth2 emblem → solid metallic mark + "#1D1D1F / #E3121E" wordmark
+//   Act 2 (1.24s – 2.82s): [Emblem] & "NexOAuth2" part cleanly as 5 luminous crimson bars expand and cool
+//                          center-out into elevated porcelain Apple glass pills; hand cursor clicks "Verify"
+//   Act 3 (2.82s – 5.42s): Sculptural Apple White Porcelain Dynamic Capsule ("Nova Arcade") + Apple-Pay
+//                          emerald check + "#1D1D1F" Keynote headline → seamless 3D glide into "nexoauth2" search!
 import * as THREE from 'three';
-import { C, E, clamp, lerp, prog, rr, rgba, font, sora, mono, txt, spaced, ICON, logo } from './lib.js';
-import { DEMO, serverIcon, okCircle, checkMark } from './ui.js';
+import { C, E, clamp, lerp, prog, rr, rgba, font, sora, txt, ICON, logo } from './lib.js';
+import { DEMO, serverIcon, checkMark } from './ui.js';
 
 export const IW = 1920, IH = 1080;
 
 export const IT = {
-  trace: [0.18, 0.54],       // bi-directional Trim Paths neon trace from bottom-left (7:30) meeting at top-right (1:30)
-  solidEmblem: [0.57, 0.84], // hollow neon outline holds cleanly, then fills smoothly into solid NexOAuth2 emblem
-  leadSpark: [0.37, 0.63],   // soft ghost crescent -> bright glowing white '(' morphing into 'N'
+  trace: [0.18, 0.54],       // bi-directional Trim Paths crimson trace from bottom-left (7:30) meeting at top-right (1:30)
+  solidEmblem: [0.57, 0.84], // hollow crimson outline holds cleanly, then fills smoothly into solid NexOAuth2 emblem
+  leadSpark: [0.37, 0.63],   // soft ghost crescent -> crisp charcoal '(' morphing into 'N'
   wordIn: [0.56, 0.98],      // blurred-edge optical focus wipe of "NexOAuth2" while lockup glides left
   lockSlide: [0.36, 0.98],   // entire [Emblem + Wordmark] glides smoothly from center to balanced lockup
-  splitStart: 1.24,          // 5 incandescent pills expand between [Emblem] and "NexOAuth2"
+  splitStart: 1.24,          // 5 luminous crimson pills expand between [Emblem] and "NexOAuth2"
   splitSpan: [1.24, 1.84],   // row expands pushing [Emblem] left & "NexOAuth2" right off-screen
-  pillCool: 1.78,            // molten bars cool CENTER-OUT into sleek rim-lit frosted glass pills
-  handIn: [1.98, 2.42],      // crisp white hand pointer rises onto center "Verify" pill
-  pillClick: 2.46,           // hand clicks "Verify" → warm crimson-amber ignition wave
-  whipMacro: 2.82,           // smooth Apple-style 3D cut to Titanium Dynamic Capsule!
+  pillCool: 1.78,            // crimson energy bars cool CENTER-OUT into elevated white porcelain glass pills
+  handIn: [1.98, 2.42],      // crisp pointer hand rises onto center "Verify" pill
+  pillClick: 2.46,           // hand clicks "Verify" → center pill ignites into NexOAuth2 crimson hero button!
+  whipMacro: 2.82,           // smooth Apple-style 3D cut to White Porcelain Dynamic Capsule!
   ringLock: 3.38,            // Apple-Pay style concentric security ring snaps to ✓ Verified
-  headIn: 3.48,              // brushed-silver Apple Keynote headline rises cleanly
-  pillsIn: 3.72,             // 3 minimal brushed-titanium capability pills glide in
-  pushOut: 5.08,             // 3D camera pushes smoothly into the 5.42s white studio flash
-  bam: 5.42,                 // white studio flash opening onto the floating "nexoauth2" search bar
+  headIn: 3.48,              // Apple Keynote "#1D1D1F / #E3121E" headline rises cleanly
+  pillsIn: 3.72,             // 3 minimal Apple studio capability pills glide in
+  pushOut: 5.08,             // 3D camera pushes smoothly into the 5.42s floating search pill
+  bam: 5.42,                 // seamless studio hand-off onto the floating "nexoauth2" search bar
 };
 
 const LK = { cy: 540, logoH: 124, fontSize: 102, gap: 32 };
@@ -41,7 +40,7 @@ const PILL_ITEMS = [
 ];
 const PILL_W = 256, PILL_H = 86, PILL_GAP = 22;
 
-// Clean white gloved hand pointer (like @mythiqmotion)
+// Clean white gloved hand pointer with crisp dark studio contour & soft elevation shadow
 const HAND_PATH = new Path2D(
   'M 0 0 L 0 13.5 L -3.4 10.6 C -4.6 9.6 -6.4 10.2 -6.8 11.7 C -7.1 12.7 -6.7 13.7 -5.9 14.4 L 1.2 21.8 C 2.7 23.3 4.8 24.2 7.0 24.2 L 12.6 24.2 C 16.4 24.2 19.4 21.2 19.4 17.4 L 19.4 9.8 C 19.4 8.3 18.2 7.1 16.7 7.1 C 16.0 7.1 15.4 7.4 14.9 7.8 C 14.6 6.5 13.5 5.6 12.1 5.6 C 11.4 5.6 10.7 5.9 10.2 6.4 C 9.9 5.1 8.8 4.2 7.4 4.2 C 6.6 4.2 5.9 4.5 5.4 5.1 L 5.4 0 C 5.4 -1.5 4.2 -2.7 2.7 -2.7 C 1.2 -2.7 0 -1.5 0 0 Z'
 );
@@ -54,15 +53,15 @@ function drawHandCursor(ctx, x, y, prs = 0, alpha = 1) {
   ctx.translate(x, y);
   ctx.scale(sc, sc);
   ctx.translate(-2.7, 2.0);
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.68)';
-  ctx.shadowBlur = 14;
-  ctx.shadowOffsetY = 4;
+  ctx.shadowColor = 'rgba(20, 20, 28, 0.28)';
+  ctx.shadowBlur = 16;
+  ctx.shadowOffsetY = 6;
   ctx.fillStyle = '#FFFFFF';
   ctx.fill(HAND_PATH);
   ctx.shadowBlur = 0;
   ctx.shadowOffsetY = 0;
-  ctx.strokeStyle = '#0D0B0C';
-  ctx.lineWidth = 1.7;
+  ctx.strokeStyle = '#1D1D1F';
+  ctx.lineWidth = 1.75;
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
   ctx.stroke(HAND_PATH);
@@ -71,34 +70,30 @@ function drawHandCursor(ctx, x, y, prs = 0, alpha = 1) {
 
 // ============================================================================
 // Exact Vector Trim-Paths Contours of Official NexOAuth2 Emblem (552×640 space)
-//   Replicates @mythiqmotion's exact After Effects Trim Paths reveal:
-//   - Starts at bottom-left (7:30) with two glowing tips racing CW and CCW
-//   - Draws all 6 beveled hexagon bars + all 3 inner N2 shapes as crisp closed
-//     vector neon loops, meeting & closing at top-right (1:30) at t = 0.53s
-//   - Holds the hollow glowing neon outline briefly before filling solid!
+//   Draws cleanly on Apple White Studio in vibrant NexOAuth2 Crimson + Gunmetal!
 // ============================================================================
 const LOGO_SHAPES = [
   // Clockwise wave from bottom-left (7:30 -> 9:00 -> 10:30 -> 1:30):
-  { t0: 0.00, t1: 0.36, pts: [[268, 634], [14, 468], [76, 424], [268, 535], [268, 634]] },                                   // BL bar
-  { t0: 0.14, t1: 0.52, pts: [[4, 449], [4, 165], [68, 203], [68, 412], [4, 449]] },                                         // L bar
-  { t0: 0.18, t1: 0.60, pts: [[95, 405], [95, 205], [136, 178], [246, 304], [206, 332], [150, 265], [150, 438], [95, 405]] },// Inner N
-  { t0: 0.36, t1: 0.76, pts: [[16, 150], [267, 4], [267, 81], [75, 192], [16, 150]] },                                       // TL bar
+  { kind: 'red',  t0: 0.00, t1: 0.36, pts: [[268, 634], [14, 468], [76, 424], [268, 535], [268, 634]] },
+  { kind: 'red',  t0: 0.14, t1: 0.52, pts: [[4, 449], [4, 165], [68, 203], [68, 412], [4, 449]] },
+  { kind: 'dark', t0: 0.18, t1: 0.60, pts: [[95, 405], [95, 205], [136, 178], [246, 304], [206, 332], [150, 265], [150, 438], [95, 405]] },
+  { kind: 'red',  t0: 0.36, t1: 0.76, pts: [[16, 150], [267, 4], [267, 81], [75, 192], [16, 150]] },
 
   // Counter-clockwise wave from bottom-left (7:00 -> 4:30 -> center -> 3:00 -> 1:30):
-  { t0: 0.03, t1: 0.40, pts: [[284, 634], [538, 468], [476, 424], [284, 535], [284, 634]] },                                 // BR bar
-  { t0: 0.20, t1: 0.72, pts: [                                                                                               // Inner 2
+  { kind: 'red',  t0: 0.03, t1: 0.40, pts: [[284, 634], [538, 468], [476, 424], [284, 535], [284, 634]] },
+  { kind: 'dark', t0: 0.20, t1: 0.72, pts: [
     [276, 512], [178, 452], [182, 404], [212, 360], [284, 302], [302, 272], [290, 246], [264, 242],
     [242, 264], [212, 234], [252, 207], [298, 210], [335, 235], [348, 274], [336, 316], [294, 356],
     [230, 418], [342, 418], [373, 448], [276, 512],
   ] },
-  { t0: 0.30, t1: 0.68, pts: [[548, 449], [548, 165], [484, 203], [484, 412], [548, 449]] },                                 // R bar
-  { t0: 0.44, t1: 0.88, pts: [                                                                                               // Inner Bracket
+  { kind: 'red',  t0: 0.30, t1: 0.68, pts: [[548, 449], [548, 165], [484, 203], [484, 412], [548, 449]] },
+  { kind: 'dark', t0: 0.44, t1: 0.88, pts: [
     [398, 440], [312, 372], [350, 342], [394, 376], [394, 232], [276, 162], [196, 208],
     [158, 165], [276, 114], [455, 205], [455, 405], [398, 440],
   ] },
 
-  // Final closing bar at top-right (1:30) where both waves meet & close the emblem!
-  { t0: 0.62, t1: 1.00, pts: [[285, 4], [536, 150], [477, 192], [285, 81], [285, 4]] },                                      // TR bar
+  // Final closing bar at top-right (1:30):
+  { kind: 'red',  t0: 0.62, t1: 1.00, pts: [[285, 4], [536, 150], [477, 192], [285, 81], [285, 4]] },
 ].map(sh => {
   const segs = [];
   let total = 0;
@@ -111,8 +106,9 @@ const LOGO_SHAPES = [
   return { ...sh, segs, total };
 });
 
-function strokeTrimmedShapes(ctx, traceP) {
+function strokeTrimmedShapes(ctx, traceP, filterKind = null) {
   for (const sh of LOGO_SHAPES) {
+    if (filterKind && sh.kind !== filterKind) continue;
     const u = E.inOut(prog(traceP, sh.t0, sh.t1));
     if (u <= 0.004) continue;
     let rem = u * sh.total;
@@ -139,45 +135,52 @@ function drawExactEmblemTrace(ctx, cx, cy, h, traceP, fadeOut) {
 
   const scale = h / 640;
   ctx.save();
-  // Match lib.js logo() center alignment (LC = 275, 313 inside 552×640)
   ctx.translate(cx - 275 * scale, cy - 313 * scale);
   ctx.scale(scale, scale);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  ctx.globalCompositeOperation = 'lighter';
 
-  // Pass 1: Rich HDR pure NexOAuth2 crimson bloom aura (neutral G≈B so zero orange & zero pink!)
+  // Soft crimson studio bloom halo behind the 6 outer hexagon bars
   ctx.save();
-  ctx.shadowColor = `rgba(245, 18, 26, ${0.95 * alpha})`;
-  ctx.shadowBlur = 28;
-  ctx.strokeStyle = `rgba(220, 16, 24, ${0.68 * alpha})`;
-  ctx.lineWidth = 16.0;
-  strokeTrimmedShapes(ctx, traceP);
+  ctx.shadowColor = `rgba(227, 18, 30, ${0.55 * alpha})`;
+  ctx.shadowBlur = 24;
+  ctx.strokeStyle = `rgba(255, 56, 68, ${0.32 * alpha})`;
+  ctx.lineWidth = 15.0;
+  strokeTrimmedShapes(ctx, traceP, 'red');
   ctx.restore();
 
-  // Pass 2: Vibrant pure NexOAuth2 crimson neon body (#FF262C)
+  // Crisp NexOAuth2 Crimson stroke on the 6 outer hexagon bars
   ctx.save();
-  ctx.shadowColor = `rgba(255, 34, 42, ${0.92 * alpha})`;
-  ctx.shadowBlur = 12;
-  ctx.strokeStyle = `rgba(255, 38, 44, ${0.96 * alpha})`;
-  ctx.lineWidth = 8.6;
-  strokeTrimmedShapes(ctx, traceP);
+  ctx.shadowColor = `rgba(227, 18, 30, ${0.35 * alpha})`;
+  ctx.shadowBlur = 8;
+  ctx.strokeStyle = `rgba(227, 18, 30, ${0.96 * alpha})`;
+  ctx.lineWidth = 7.6;
+  strokeTrimmedShapes(ctx, traceP, 'red');
   ctx.restore();
 
-  // Pass 3: Crisp diamond-white laser filament core
+  // Crisp Deep Graphite-Crimson stroke on the 3 inner N2 monogram shapes (high contrast on white!)
   ctx.save();
-  ctx.strokeStyle = `rgba(255, 238, 240, ${0.98 * alpha})`;
-  ctx.lineWidth = 3.4;
-  strokeTrimmedShapes(ctx, traceP);
+  ctx.shadowColor = `rgba(29, 29, 31, ${0.22 * alpha})`;
+  ctx.shadowBlur = 8;
+  ctx.strokeStyle = `rgba(29, 29, 34, ${0.92 * alpha})`;
+  ctx.lineWidth = 7.2;
+  strokeTrimmedShapes(ctx, traceP, 'dark');
+  ctx.restore();
+
+  // Fine crimson laser highlight along inner N2 strokes
+  ctx.save();
+  ctx.strokeStyle = `rgba(227, 18, 30, ${0.55 * alpha})`;
+  ctx.lineWidth = 2.6;
+  strokeTrimmedShapes(ctx, traceP, 'dark');
   ctx.restore();
 
   ctx.restore();
 }
 
 // ============================================================================
-// ACT 1 & ACT 2 PANEL (0.14s – 2.82s):
-//   Trim-Paths Neon Trace → Hollow Hold → Solid Fill + Glowing '(' Crescent
-//   + Dynamic Center-to-Left Lockup Slide + Soft-Focus Wipe → 5 Molten Pills!
+// ACT 1 & ACT 2 PANEL (0.14s – 2.82s) ON APPLE WHITE STUDIO:
+//   Trim-Paths Trace → Solid Emblem + '(' Crescent → "#1D1D1F / #E3121E" Wordmark
+//   → 5 Crimson-to-Porcelain Apple Glass Pills → Hand Clicks "Verify"!
 // ============================================================================
 let WORD_BUF = null;
 let WORD_BLUR_BUF = null;
@@ -192,17 +195,14 @@ export function drawLockupPanel(ctx, t) {
   const baseTotal = lw + LK.gap + ww;
   const baseLeft = 960 - baseTotal / 2;
 
-  // Dynamic lockup centering (0.20s..0.98s): starts centered on the emblem alone (~918),
-  // then smoothly glides left as '(' and "NexOAuth2" unfold so the visible lockup is ALWAYS balanced!
   const slideP = E.inOut(prog(t, IT.lockSlide[0], IT.lockSlide[1]));
   const startEmblemCX = 922;
   const lockedEmblemCX = baseLeft + lw * 0.5;
   const preSplitEmblemCX = lerp(startEmblemCX, lockedEmblemCX, slideP);
   const preSplitWordLeftX = preSplitEmblemCX + lw * 0.5 + LK.gap;
 
-  // Act 2 (1.24s+): 5-pill row expands between [Emblem] and "NexOAuth2", pushing both cleanly off-screen
   const splitP = E.outQuint(prog(t, IT.splitSpan[0], IT.splitSpan[1]));
-  const fullRowW = PILL_ITEMS.length * PILL_W + (PILL_ITEMS.length - 1) * PILL_GAP; // 1368 px
+  const fullRowW = PILL_ITEMS.length * PILL_W + (PILL_ITEMS.length - 1) * PILL_GAP;
   const gapExpand = splitP * (fullRowW + 640);
 
   const emblemCX = lerp(preSplitEmblemCX, 960 - gapExpand * 0.5 - lw * 0.6, splitP);
@@ -210,26 +210,30 @@ export function drawLockupPanel(ctx, t) {
   const gapLeft = emblemCX + lw * 0.5 + 22;
   const gapRight = wordLeftX - 22;
 
-  // ---- 1. Official Emblem: Trim-Paths Neon Trace (0.18s..0.54s) → Hollow Hold → Solid Fill (0.57s..0.84s)
+  // ---- 1. Official Emblem: Precision Trim-Paths Trace → Solid 3D Metallic Mark with Studio Shadow
   if (emblemCX > -150) {
     const traceP = prog(t, IT.trace[0], IT.trace[1]);
     const solidP = E.inOut(prog(t, IT.solidEmblem[0], IT.solidEmblem[1]));
     const traceFade = E.inOut(prog(t, IT.solidEmblem[0] + 0.05, IT.solidEmblem[1] + 0.06));
 
     if (solidP > 0.005) {
+      ctx.save();
+      ctx.shadowColor = `rgba(20, 20, 28, ${0.18 * solidP})`;
+      ctx.shadowBlur = 26;
+      ctx.shadowOffsetY = 10;
       logo(ctx, emblemCX, LK.cy, LK.logoH, {
-        glow: 1.05 * solidP,
+        glow: 0.55 * solidP,
         shine: prog(t, 0.72, 1.20),
         alpha: solidP,
       });
+      ctx.restore();
     }
     if (traceP > 0 && traceFade < 0.995) {
       drawExactEmblemTrace(ctx, emblemCX, LK.cy, LK.logoH, traceP, traceFade);
     }
   }
 
-  // ---- 2. Ghost-to-Bright White Crescent '(' (0.37s..0.63s) Morphing Smoothly Into "NexOAuth2"
-  //         Matches @mythiqmotion 00:00.367 (faint blur) -> 00:00.567 (bright white crescent) -> 00:00.600 (merges into word)!
+  // ---- 2. Crisp Graphite Crescent '(' (0.37s..0.63s) Morphing Into "#1D1D1F" 'N'
   if (t >= IT.leadSpark[0] && t <= IT.leadSpark[1]) {
     const crGrow = E.inOut(prog(t, IT.leadSpark[0], 0.555));
     const crOut = E.inOut(prog(t, 0.555, IT.leadSpark[1]));
@@ -238,26 +242,24 @@ export function drawLockupPanel(ctx, t) {
       const cx = wordLeftX + lerp(16, 6, crOut);
       const rOuter = lerp(22, 29, crGrow);
       const belly = lerp(3.5, 8.5, crGrow);
-      const blurPx = lerp(6.0, 0.8, crGrow);
+      const blurPx = lerp(5.5, 0.6, crGrow);
 
       ctx.save();
       ctx.globalAlpha *= crA;
-      ctx.filter = blurPx > 1.0 ? `blur(${blurPx.toFixed(1)}px)` : 'none';
-      ctx.shadowColor = 'rgba(255, 255, 255, 0.85)';
-      ctx.shadowBlur = 18 * crGrow;
+      ctx.filter = blurPx > 0.9 ? `blur(${blurPx.toFixed(1)}px)` : 'none';
       ctx.beginPath();
       ctx.arc(cx + rOuter, LK.cy, rOuter, Math.PI * 0.58, Math.PI * 1.42);
       ctx.arc(cx + rOuter + belly, LK.cy, rOuter - 1.0, Math.PI * 1.35, Math.PI * 0.65, true);
       ctx.closePath();
-      ctx.fillStyle = '#FFFFFF';
+      ctx.fillStyle = '#1D1D1F';
       ctx.fill();
       ctx.filter = 'none';
       ctx.restore();
     }
   }
 
-  // ---- 3. "NexOAuth2" Optical Blur-to-Sharp Wipe (0.56s..0.98s, matching @mythiqmotion 00:00.600–00:00.967!)
-  const wProg = E.outCubic ? E.outCubic(prog(t, IT.wordIn[0], IT.wordIn[1])) : E.out(prog(t, IT.wordIn[0], IT.wordIn[1]));
+  // ---- 3. "NexOAuth2" Optical Blur-to-Sharp Wipe ("NexO" #1D1D1F + "Auth2" #E3121E)
+  const wProg = E.out(prog(t, IT.wordIn[0], IT.wordIn[1]));
   if (wProg > 0.005 && wordLeftX < IW + 80) {
     if (!WORD_BUF) {
       WORD_BUF = document.createElement('canvas');
@@ -277,45 +279,43 @@ export function drawLockupPanel(ctx, t) {
     const nexoW = wb.measureText('NexO').width;
     const slideX = 40;
 
-    const gW = wb.createLinearGradient(0, 70, 0, 170);
-    gW.addColorStop(0, '#FFFFFF');
-    gW.addColorStop(1, '#E6E4E6');
-    wb.fillStyle = gW;
+    const gInk = wb.createLinearGradient(0, 70, 0, 170);
+    gInk.addColorStop(0, '#1D1D1F');
+    gInk.addColorStop(1, '#3A3A3E');
+    wb.fillStyle = gInk;
     wb.fillText('NexO', slideX, 122);
 
-    const gR = wb.createLinearGradient(0, 70, 0, 170);
-    gR.addColorStop(0, '#FF4D5E');
-    gR.addColorStop(1, '#DF1222');
-    wb.fillStyle = gR;
+    const gRed = wb.createLinearGradient(0, 70, 0, 170);
+    gRed.addColorStop(0, '#FF3B44');
+    gRed.addColorStop(1, '#DF1220');
+    wb.fillStyle = gRed;
     wb.fillText('Auth2', slideX + nexoW, 122);
 
     const revX = 40 + (ww + 75) * wProg;
 
-    // Softly blurred leading-edge glow on the emerging character (just like @mythiqmotion 0.700–0.867!)
     if (wProg < 0.98) {
       const bb = WORD_BLUR_BUF.getContext('2d');
       bb.setTransform(1, 0, 0, 1, 0, 0);
       bb.clearRect(0, 0, 920, 240);
-      bb.filter = 'blur(7px)';
+      bb.filter = 'blur(6.5px)';
       bb.drawImage(WORD_BUF, 0, 0);
       bb.filter = 'none';
       bb.globalCompositeOperation = 'destination-in';
       const bg = bb.createLinearGradient(0, 0, 920, 0);
       bg.addColorStop(0, 'rgba(0,0,0,0)');
-      bg.addColorStop(clamp((revX - 75) / 920), 'rgba(0,0,0,0)');
-      bg.addColorStop(clamp((revX - 18) / 920), 'rgba(0,0,0,0.95)');
-      bg.addColorStop(clamp((revX + 34) / 920), 'rgba(0,0,0,0)');
+      bg.addColorStop(clamp((revX - 70) / 920), 'rgba(0,0,0,0)');
+      bg.addColorStop(clamp((revX - 16) / 920), 'rgba(0,0,0,0.75)');
+      bg.addColorStop(clamp((revX + 32) / 920), 'rgba(0,0,0,0)');
       bg.addColorStop(1, 'rgba(0,0,0,0)');
       bb.fillStyle = bg;
       bb.fillRect(0, 0, 920, 240);
       bb.globalCompositeOperation = 'source-over';
     }
 
-    // Sharp core mask trailing slightly behind the soft focus front
     wb.globalCompositeOperation = 'destination-in';
     const mg = wb.createLinearGradient(0, 0, 920, 0);
     mg.addColorStop(0, 'rgba(0,0,0,1)');
-    mg.addColorStop(clamp((revX - 56) / 920), 'rgba(0,0,0,1)');
+    mg.addColorStop(clamp((revX - 54) / 920), 'rgba(0,0,0,1)');
     mg.addColorStop(clamp((revX + 8) / 920), 'rgba(0,0,0,0)');
     mg.addColorStop(1, 'rgba(0,0,0,0)');
     wb.fillStyle = mg;
@@ -325,14 +325,13 @@ export function drawLockupPanel(ctx, t) {
     ctx.drawImage(WORD_BUF, wordLeftX - 40, LK.cy - 120);
     if (wProg < 0.98) {
       ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = 0.85 * (1 - prog(wProg, 0.85, 0.98));
+      ctx.globalAlpha = 0.72 * (1 - prog(wProg, 0.85, 0.98));
       ctx.drawImage(WORD_BLUR_BUF, wordLeftX - 40, LK.cy - 120);
       ctx.restore();
     }
   }
 
-  // ---- 4. Act 2 (1.22s – 2.82s): 5 Molten Incandescent Pills Expand & Cool Into Frosted Glass!
+  // ---- 4. Act 2 (1.24s – 2.82s): 5 Luminous Crimson Pills Cool Center-Out Into Apple Porcelain Glass!
   if (t >= IT.splitStart && gapRight > gapLeft + 10) {
     const rowLeft = 960 - fullRowW / 2;
     const py = LK.cy - PILL_H / 2;
@@ -349,13 +348,12 @@ export function drawLockupPanel(ctx, t) {
       const finalX = rowLeft + i * (PILL_W + PILL_GAP);
       const px = lerp(960 - PILL_W * 0.5 + (i - 2) * 88, finalX, splitP);
 
-      // Center-out cooling (Verify cools first at i=2, then 1&3, then 0&4 — matching @mythiqmotion!)
       const distFromCenter = Math.abs(i - 2);
       const cool = E.inOut(prog(t, IT.pillCool + distFromCenter * 0.082, IT.pillCool + 0.30 + distFromCenter * 0.082));
       const heat = 1.0 - cool;
 
       const isHero = i === 2; // "Verify"
-      const clickWave = isHero && t >= IT.pillClick ? prog(t, IT.pillClick, IT.pillClick + 0.18) : 0;
+      const clickWave = isHero && t >= IT.pillClick ? E.outQuint(prog(t, IT.pillClick, IT.pillClick + 0.14)) : 0;
       const prs = isHero && t >= IT.pillClick && t < IT.pillClick + 0.20
         ? Math.sin(((t - IT.pillClick) / 0.20) * Math.PI)
         : 0;
@@ -368,38 +366,41 @@ export function drawLockupPanel(ctx, t) {
       ctx.translate(-(px + PILL_W / 2), -(py + PILL_H / 2));
       ctx.globalAlpha = clamp(pop * 2.2);
 
-      // A. Cooled Sleek Smoked Graphite & Deep-Crimson Frosted Glass Pill (NexOAuth2 brand palette!)
+      // A. Cooled Elevated Apple White Porcelain Pill (ignites to NexOAuth2 Crimson when "Verify" is clicked!)
       if (heat < 0.995) {
         ctx.save();
-        ctx.shadowColor = `rgba(255, 32, 56, ${0.24 + 0.56 * clickWave + 0.18 * hover})`;
-        ctx.shadowBlur = 26 + 34 * clickWave;
+        ctx.shadowColor = clickWave > 0.01
+          ? `rgba(227, 18, 30, ${0.18 + 0.36 * clickWave})`
+          : hover > 0.01
+            ? `rgba(227, 18, 30, ${0.10 + 0.12 * hover})`
+            : 'rgba(15, 15, 24, 0.13)';
+        ctx.shadowBlur = 32 + 18 * clickWave;
+        ctx.shadowOffsetY = 12 - 3 * prs;
         rr(ctx, px, py, PILL_W, PILL_H, 23);
-        const gf = ctx.createLinearGradient(px, py, px + PILL_W, py + PILL_H);
+
+        const gf = ctx.createLinearGradient(px, py, px, py + PILL_H);
         if (clickWave > 0.01) {
-          gf.addColorStop(0, `rgba(${Math.round(lerp(42, 228, clickWave))}, ${Math.round(lerp(14, 24, clickWave))}, ${Math.round(lerp(20, 46, clickWave))}, 0.95)`);
-          gf.addColorStop(0.55, `rgba(${Math.round(lerp(18, 148, clickWave))}, ${Math.round(lerp(14, 12, clickWave))}, ${Math.round(lerp(18, 28, clickWave))}, 0.94)`);
-          gf.addColorStop(1, `rgba(${Math.round(lerp(34, 196, clickWave))}, ${Math.round(lerp(12, 18, clickWave))}, ${Math.round(lerp(18, 38, clickWave))}, 0.95)`);
+          gf.addColorStop(0, `rgb(${Math.round(lerp(255, 255, clickWave))}, ${Math.round(lerp(255, 52, clickWave))}, ${Math.round(lerp(255, 60, clickWave))})`);
+          gf.addColorStop(1, `rgb(${Math.round(lerp(245, 214, clickWave))}, ${Math.round(lerp(245, 16, clickWave))}, ${Math.round(lerp(248, 28, clickWave))})`);
         } else {
-          gf.addColorStop(0, 'rgba(38, 13, 19, 0.90)');
-          gf.addColorStop(0.5, 'rgba(16, 13, 17, 0.93)');
-          gf.addColorStop(1, 'rgba(30, 11, 16, 0.90)');
+          gf.addColorStop(0, '#FFFFFF');
+          gf.addColorStop(1, '#F3F3F7');
         }
         ctx.fillStyle = gf;
         ctx.fill();
         ctx.restore();
 
-        // Crisp luminous crimson-rose & brushed-silver rim border
-        rr(ctx, px + 1, py + 1, PILL_W - 2, PILL_H - 2, 22);
-        const brd = ctx.createLinearGradient(px, py, px + PILL_W, py + PILL_H);
-        const bBoost = 0.42 + 0.50 * clickWave + 0.18 * hover;
-        brd.addColorStop(0, `rgba(255, 132, 148, ${bBoost})`);
-        brd.addColorStop(0.5, `rgba(255, 48, 72, ${bBoost * 0.58})`);
-        brd.addColorStop(1, `rgba(225, 195, 205, ${bBoost * 0.72})`);
-        ctx.strokeStyle = brd;
-        ctx.lineWidth = 1.6 + 0.8 * clickWave;
+        // Subtle studio border (turns crimson on hover/click)
+        rr(ctx, px + 0.75, py + 0.75, PILL_W - 1.5, PILL_H - 1.5, 22.25);
+        ctx.strokeStyle = clickWave > 0.01
+          ? `rgba(227, 18, 30, ${0.40 + 0.55 * clickWave})`
+          : hover > 0.01
+            ? `rgba(227, 18, 30, ${0.16 + 0.30 * hover})`
+            : 'rgba(0, 0, 0, 0.095)';
+        ctx.lineWidth = 1.4;
         ctx.stroke();
 
-        // Crisp white icon + label inside pill
+        // Crisp NexOAuth2 Crimson icon + #1D1D1F label (switches cleanly to white on crimson click!)
         const contentA = clamp((1 - heat) * 1.45);
         ctx.save();
         ctx.globalAlpha *= contentA;
@@ -407,26 +408,34 @@ export function drawLockupPanel(ctx, t) {
         const tw = ctx.measureText(label).width;
         const iw = 27, gap = 12;
         const cx0 = px + (PILL_W - (iw + gap + tw)) / 2;
-        ICON(ctx, ic, cx0, py + PILL_H / 2 - 13.5, 27, isHero && hover > 0.1 ? '#FFE4E8' : '#FFFFFF', 2.2);
-        txt(ctx, label, cx0 + iw + gap, py + PILL_H / 2 + 1, 24.5, '#FFFFFF', 600);
+        const icCol = clickWave > 0.45 ? '#FFFFFF' : '#E3121E';
+        const txCol = clickWave > 0.45 ? '#FFFFFF' : '#1D1D1F';
+        ICON(ctx, ic, cx0, py + PILL_H / 2 - 13.5, 27, icCol, 2.2);
+        txt(ctx, label, cx0 + iw + gap, py + PILL_H / 2 + 1, 24.5, txCol, 600);
         ctx.restore();
       }
 
-      // B. Blazing Pure NexOAuth2 Crimson & Diamond-White Energy Overlay (G≈B: zero orange, zero pink!)
+      // B. Luminous NexOAuth2 Crimson-Ruby Energy Bar Overlay (cools center-out into crisp white porcelain!)
       if (heat > 0.005) {
         ctx.save();
         ctx.globalAlpha *= heat;
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.shadowColor = 'rgba(235, 18, 26, 0.95)';
-        ctx.shadowBlur = 42 * heat;
+        ctx.shadowColor = `rgba(227, 18, 30, ${0.42 * heat})`;
+        ctx.shadowBlur = 34 * heat;
+        ctx.shadowOffsetY = 8 * heat;
         rr(ctx, px, py, PILL_W, PILL_H, 23);
         const mg = ctx.createLinearGradient(px, py, px + PILL_W, py);
-        mg.addColorStop(0.00, '#FFFFFF');
-        mg.addColorStop(0.24, '#FF5458');
-        mg.addColorStop(0.64, '#E3141C');
-        mg.addColorStop(1.00, '#7A060B');
+        mg.addColorStop(0.00, '#FF7A82');
+        mg.addColorStop(0.28, '#FF2E3B');
+        mg.addColorStop(0.72, '#E3121E');
+        mg.addColorStop(1.00, '#A80A14');
         ctx.fillStyle = mg;
         ctx.fill();
+
+        // Subtle inner specular highlight on the crimson energy bar
+        rr(ctx, px + 1, py + 1, PILL_W - 2, PILL_H - 2, 22);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
         ctx.restore();
       }
 
@@ -434,7 +443,7 @@ export function drawLockupPanel(ctx, t) {
     });
     ctx.restore();
 
-    // ---- 5. Crisp White Hand Pointer Rising & Clicking Center "Verify" Pill
+    // ---- 5. Crisp Hand Pointer Rising & Clicking Center "Verify" Pill
     if (t >= IT.handIn[0]) {
       const hp = E.outQuint(prog(t, IT.handIn[0], IT.handIn[1]));
       const hx = lerp(986, 966, hp);
@@ -448,12 +457,9 @@ export function drawLockupPanel(ctx, t) {
 }
 
 // ============================================================================
-// ACT 3 PANEL (2.82s – 5.42s):
-//   Ultra-Clean Apple Keynote / Dynamic-Island Brushed Titanium Showcase
-//   - Sculptural smoked-glass & titanium Dynamic Capsule ("Nova Arcade · Discord")
-//   - Apple-Pay concentric verification ring snapping into luminous ✓ Verified
-//   - Brushed silver-white Apple typography: "Every member. Instantly verified."
-//   - Minimalist titanium micro-pills → smooth 3D push into 5.42s white search studio
+// ACT 3 PANEL (2.82s – 5.42s) ON APPLE WHITE STUDIO:
+//   Elevated White Porcelain Dynamic Capsule + Apple-Pay Emerald Check
+//   + "#1D1D1F / #E3121E" Keynote Headline + 3 Studio Pills
 // ============================================================================
 const APPLE_PILLS = [
   ['shieldcheck', 'Server-Side OAuth2'],
@@ -488,13 +494,12 @@ function drawAppleHeadline(ctx, t, cy) {
 
     const g = ctx.createLinearGradient(0, cy - sz * 0.92, 0, cy + 6);
     if (w.red) {
-      g.addColorStop(0, '#FF5C6C');
-      g.addColorStop(0.55, '#FF2838');
-      g.addColorStop(1, '#CE101E');
+      g.addColorStop(0, '#FF3B44');
+      g.addColorStop(0.55, '#E3121E');
+      g.addColorStop(1, '#BD0D18');
     } else {
-      g.addColorStop(0, '#FFFFFF');
-      g.addColorStop(0.62, '#F5F5F7');
-      g.addColorStop(1, '#A1A1AA');
+      g.addColorStop(0, '#1D1D1F');
+      g.addColorStop(1, '#3A3A3E');
     }
     ctx.fillStyle = g;
     ctx.fillText(w.text, px, cy + yOff);
@@ -512,77 +517,63 @@ export function drawPromptPanel(ctx, t) {
   const lockMix = E.inOut(prog(t, IT.ringLock - 0.04, IT.ringLock + 0.26));
   const pulse = t >= IT.ringLock ? Math.exp(-(t - IT.ringLock) * 4.8) : 0;
 
-  // Dynamic Island capsule expands smoothly as verification locks (Apple fluid spring feel)
   const cw = lerp(650, 770, E.inOut(prog(t, IT.ringLock - 0.08, IT.ringLock + 0.34)));
   const ch = 128;
   const cx = 960 - cw / 2;
   const cy = lerp(520, 562, E.inOut(prog(t, IT.headIn - 0.06, IT.headIn + 0.48)));
-  const r = ch / 2; // true stadium / Dynamic Island capsule
+  const r = ch / 2;
 
   ctx.save();
 
-  // ---- 1. Apple Keynote Brushed-Silver Headline Above the Capsule (3.48s+)
+  // ---- 1. Apple Keynote Headline Above the Capsule (3.48s+)
   if (t >= IT.headIn - 0.02) {
     drawAppleHeadline(ctx, t, 428);
   }
 
-  // ---- 2. Sculptural Brushed-Titanium & Smoked-Glass Dynamic Capsule
+  // ---- 2. Sculptural Elevated Apple White Porcelain Dynamic Capsule
   ctx.save();
   const cScale = lerp(0.90, 1.0, capIn) * (1 + 0.018 * pulse);
   ctx.translate(960, cy + ch / 2);
   ctx.scale(cScale, cScale);
   ctx.translate(-960, -(cy + ch / 2));
 
-  // Soft Apple ambient elevation shadow + subtle emerald/crimson aura
+  // Soft Apple multi-layered studio shadow
   ctx.save();
   ctx.shadowColor = lockMix > 0.5
-    ? `rgba(48, 209, 88, ${0.22 + 0.35 * pulse})`
-    : 'rgba(255, 59, 48, 0.24)';
-  ctx.shadowBlur = 54 + 26 * pulse;
+    ? `rgba(18, 40, 28, ${0.14 + 0.10 * pulse})`
+    : 'rgba(15, 15, 24, 0.15)';
+  ctx.shadowBlur = 54 + 18 * pulse;
   ctx.shadowOffsetY = 18;
   rr(ctx, cx, cy, cw, ch, r);
   const bodyG = ctx.createLinearGradient(cx, cy, cx, cy + ch);
-  bodyG.addColorStop(0, '#1C1C1E');
-  bodyG.addColorStop(0.45, '#121214');
-  bodyG.addColorStop(1, '#0A0A0C');
+  bodyG.addColorStop(0, '#FFFFFF');
+  bodyG.addColorStop(1, '#F6F6FA');
   ctx.fillStyle = bodyG;
   ctx.fill();
   ctx.restore();
 
-  // Subtle internal top specular glass reflection (Apple hardware finish)
+  // Subtle internal mint/crimson soft radial tint on right end
   ctx.save();
   rr(ctx, cx, cy, cw, ch, r);
   ctx.clip();
-  const topSheen = ctx.createLinearGradient(cx, cy, cx, cy + ch * 0.55);
-  topSheen.addColorStop(0, 'rgba(255, 255, 255, 0.09)');
-  topSheen.addColorStop(1, 'rgba(255, 255, 255, 0.0)');
-  ctx.fillStyle = topSheen;
-  ctx.fillRect(cx, cy, cw, ch * 0.55);
-
-  // Subtle radial glow behind the right-hand Apple-Pay check ring
   const ringGlow = ctx.createRadialGradient(cx + cw - 74, cy + ch / 2, 0, cx + cw - 74, cy + ch / 2, 165);
   if (lockMix > 0.01) {
-    ringGlow.addColorStop(0, `rgba(48, 209, 88, ${0.20 * lockMix + 0.18 * pulse})`);
+    ringGlow.addColorStop(0, `rgba(34, 197, 94, ${0.11 * lockMix + 0.10 * pulse})`);
   } else {
-    ringGlow.addColorStop(0, 'rgba(88, 101, 242, 0.20)');
+    ringGlow.addColorStop(0, 'rgba(227, 18, 30, 0.08)');
   }
-  ringGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ringGlow.addColorStop(1, 'rgba(255, 255, 255, 0)');
   ctx.fillStyle = ringGlow;
   ctx.fillRect(cx, cy, cw, ch);
   ctx.restore();
 
-  // Machined Natural-Titanium 1.5px specular border rim
+  // Precision 1.5px studio border rim
   rr(ctx, cx + 0.75, cy + 0.75, cw - 1.5, ch - 1.5, r - 0.75);
-  const rimG = ctx.createLinearGradient(cx, cy, cx + cw, cy + ch);
-  rimG.addColorStop(0, 'rgba(255, 255, 255, 0.34)');
-  rimG.addColorStop(0.35, 'rgba(255, 255, 255, 0.10)');
-  rimG.addColorStop(0.75, lockMix > 0.5 ? 'rgba(52, 211, 153, 0.36)' : 'rgba(255, 90, 78, 0.25)');
-  rimG.addColorStop(1, lockMix > 0.5 ? 'rgba(74, 222, 128, 0.55)' : 'rgba(255, 255, 255, 0.22)');
-  ctx.strokeStyle = rimG;
-  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = lockMix > 0.5 ? 'rgba(34, 197, 94, 0.28)' : 'rgba(0, 0, 0, 0.075)';
+  ctx.lineWidth = 1.5;
   ctx.stroke();
 
-  // Left: Discord Server Squircle Icon + Clean Apple-Style Hierarchy
+  // Left: Discord Server Squircle Icon + Badge
   const ix = cx + 26, iy = cy + (ch - 72) / 2;
   ctx.save();
   ctx.translate(ix, iy);
@@ -590,10 +581,9 @@ export function drawPromptPanel(ctx, t) {
   serverIcon(ctx, 0, 0, 39);
   ctx.restore();
 
-  // Tiny Discord badge on bottom-right corner of server icon
   ctx.beginPath();
   ctx.arc(ix + 62, iy + 62, 14, 0, Math.PI * 2);
-  ctx.fillStyle = '#121214';
+  ctx.fillStyle = '#FFFFFF';
   ctx.fill();
   ctx.beginPath();
   ctx.arc(ix + 62, iy + 62, 11.5, 0, Math.PI * 2);
@@ -603,7 +593,7 @@ export function drawPromptPanel(ctx, t) {
 
   const tx0 = ix + 94;
   sora(ctx, 26, 700);
-  ctx.fillStyle = '#F5F5F7';
+  ctx.fillStyle = '#1D1D1F';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.fillText(DEMO.server, tx0, cy + ch / 2 - 14);
@@ -611,25 +601,24 @@ export function drawPromptPanel(ctx, t) {
   const statusLabel = lockMix > 0.5
     ? 'Identity confirmed  ·  @Verified role active'
     : 'Verifying Discord OAuth2 session…';
-  txt(ctx, statusLabel, tx0, cy + ch / 2 + 18, 16, lockMix > 0.5 ? '#86EFAC' : '#A1A1AA', 500);
+  txt(ctx, statusLabel, tx0, cy + ch / 2 + 18, 16, lockMix > 0.5 ? '#15803D' : '#6E6E73', 600);
 
-  // Right: Iconic Apple-Pay / Face-ID Concentric Ring → Crisp Emerald Check!
+  // Right: Apple-Pay Concentric Ring → Crisp Emerald Check!
   const rx = cx + cw - 68, ry = cy + ch / 2;
   if (t < IT.ringLock) {
-    // Fluid dual-arc Apple spinner before lock
     const spin = (t - IT.whipMacro) * 7.2;
     ctx.save();
     ctx.translate(rx, ry);
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.arc(0, 0, 30, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.07)';
     ctx.lineWidth = 3.2;
     ctx.stroke();
 
     ctx.beginPath();
     ctx.arc(0, 0, 30, spin, spin + Math.PI * 1.25);
-    ctx.strokeStyle = '#FF2D3B';
+    ctx.strokeStyle = '#E3121E';
     ctx.lineWidth = 3.5;
     ctx.stroke();
 
@@ -640,7 +629,6 @@ export function drawPromptPanel(ctx, t) {
     ctx.stroke();
     ctx.restore();
   } else {
-    // Luminous Apple-Pay #30D158 emerald ring + shockwave halo + crisp white checkmark
     ctx.save();
     ctx.translate(rx, ry);
     const rSc = clamp(lockP);
@@ -649,21 +637,23 @@ export function drawPromptPanel(ctx, t) {
     if (pulse > 0.02) {
       ctx.beginPath();
       ctx.arc(0, 0, 32 + (1 - pulse) * 22, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(48, 209, 88, ${0.55 * pulse})`;
+      ctx.strokeStyle = `rgba(34, 197, 94, ${0.48 * pulse})`;
       ctx.lineWidth = 2.2;
       ctx.stroke();
     }
 
-    ctx.shadowColor = 'rgba(48, 209, 88, 0.55)';
-    ctx.shadowBlur = 22;
+    ctx.shadowColor = 'rgba(34, 197, 94, 0.35)';
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 4;
     ctx.beginPath();
     ctx.arc(0, 0, 31, 0, Math.PI * 2);
     const eg = ctx.createLinearGradient(-24, -24, 24, 24);
     eg.addColorStop(0, '#34D399');
-    eg.addColorStop(1, '#22C55E');
+    eg.addColorStop(1, '#16A34A');
     ctx.fillStyle = eg;
     ctx.fill();
     ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
 
     checkMark(ctx, 0, 0, 15, '#FFFFFF', E.out(prog(t, IT.ringLock + 0.04, IT.ringLock + 0.28)), 3.8);
     ctx.restore();
@@ -671,9 +661,9 @@ export function drawPromptPanel(ctx, t) {
 
   ctx.restore(); // end capsule transform
 
-  // ---- 3. Three Minimalist Brushed-Titanium Capability Pills Below Capsule (3.72s+)
+  // ---- 3. Three Minimalist Apple Studio Pills Below Capsule (3.72s+, matching search.js pills!)
   if (t >= IT.pillsIn) {
-    const pw = 228, ph = 44, pgap = 16;
+    const pw = 232, ph = 44, pgap = 16;
     const totW = APPLE_PILLS.length * pw + (APPLE_PILLS.length - 1) * pgap;
     const xStart = 960 - totW / 2;
     const py = cy + ch + 34;
@@ -686,19 +676,26 @@ export function drawPromptPanel(ctx, t) {
 
       ctx.save();
       ctx.globalAlpha = pp;
+      ctx.shadowColor = 'rgba(15, 15, 24, 0.06)';
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetY = 4;
       rr(ctx, px, py + ySlide, pw, ph, 22);
-      ctx.fillStyle = 'rgba(28, 28, 31, 0.78)';
+      ctx.fillStyle = '#EFEFF4';
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.13)';
-      ctx.lineWidth = 1.1;
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+
+      rr(ctx, px + 0.5, py + ySlide + 0.5, pw - 1, ph - 1, 21.5);
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.08)';
+      ctx.lineWidth = 1;
       ctx.stroke();
 
-      font(ctx, 15, 600);
+      font(ctx, 15, 700);
       const tw = ctx.measureText(label).width;
       const iw = 18, igap = 9;
       const lx = px + (pw - (iw + igap + tw)) / 2;
-      ICON(ctx, ic, lx, py + ySlide + (ph - 18) / 2, 18, '#34D399', 2.1);
-      txt(ctx, label, lx + iw + igap, py + ySlide + ph / 2 + 0.5, 15, '#E5E5EA', 600);
+      ICON(ctx, ic, lx, py + ySlide + (ph - 18) / 2, 18, '#E3121E', 2.1);
+      txt(ctx, label, lx + iw + igap, py + ySlide + ph / 2 + 0.5, 15, '#1D1D1F', 700);
       ctx.restore();
     });
   }
@@ -707,10 +704,9 @@ export function drawPromptPanel(ctx, t) {
 }
 
 // ============================================================================
-// 3. HDR WEBGL SHADER BACKDROP:
-//    - Pure #000000 OLED Studio (ZERO vertical stripes / blinds!)
-//    - Soft, subtle atmospheric crimson-amber glow in upper-left (matching v1c044g5...)
-//    - Subtle deep velvet crimson/emerald ambient light in Act 3
+// 3. APPLE WHITE STUDIO SHADER BACKDROP:
+//    Matches main.js bgP white sweep (#FFFFFF -> #EAEAEF) + delicate soft
+//    NexOAuth2 crimson-rose studio light wash so it flows 1:1 into 5.42s!
 // ============================================================================
 export function createIntroRig(scene, lockupP, promptP) {
   const bgMat = new THREE.ShaderMaterial({
@@ -736,51 +732,19 @@ export function createIntroRig(scene, lockupP, promptP) {
       void main() {
         if (uAlpha <= 0.001) discard;
         float t = uTime;
-        vec2 uv = vUv; // y=0 bottom, y=1 top
+        vec2 uv = vUv;
 
-        // Base: pure OLED pitch black
-        vec3 col = vec3(0.005, 0.003, 0.004);
+        // Exact Apple White Studio sweep matching main.js bgP (uDark = 0)
+        vec2 p = uv - vec2(0.5, 0.6);
+        p.x *= uRes.x / uRes.y;
+        float r = length(p);
+        vec3 col = mix(vec3(1.0), vec3(0.918, 0.918, 0.930), smoothstep(0.12, 1.15, r));
 
-        float inMacro = step(2.815, t);
-        if (inMacro < 0.5) {
-          // Smooth, subtle organic corner glow in signature NexOAuth2 deep crimson-ruby & cool obsidian (zero orange!)
-          float ignite = easeOut((t - 0.14) / 0.52);
-          float pillPulse = 1.0 + 0.18 * sin(sat((t - 1.24) / 1.50) * 3.14159265);
-          vec2 src = vec2(0.22 + 0.03 * sin(t * 0.45), 1.08);
-          vec2 d = (uv - src) * vec2(0.85, 1.55);
-          float fall = exp(-dot(d, d) * 3.4);
-
-          // Subtle secondary cool graphite-violet rim on bottom-right for luxury depth
-          vec2 src2 = vec2(0.84, -0.08);
-          vec2 d2 = (uv - src2) * vec2(0.90, 1.70);
-          float fall2 = exp(-dot(d2, d2) * 3.8) * ignite;
-
-          // Soft center ruby aura behind the emblem & pills
-          vec2 dc = (uv - vec2(0.5, 0.5)) * vec2(1.1, 1.8);
-          float centerRuby = exp(-dot(dc, dc) * 4.5) * 0.16 * easeOut(t / 0.35);
-
-          vec3 brightRuby = vec3(0.38, 0.016, 0.048);
-          vec3 deepCrimson = vec3(0.22, 0.008, 0.024);
-          col += mix(deepCrimson, brightRuby, sat(fall * 1.15)) * fall * ignite * pillPulse;
-          col += vec3(0.055, 0.025, 0.095) * fall2 * 0.55;
-          col += vec3(0.22, 0.012, 0.032) * centerRuby;
-        } else {
-          // Act 3: Ultra-clean Apple Keynote graphite/obsidian sweep (subtle titanium pearl & soft crimson/emerald horizon)
-          float settle = easeOut((t - 2.82) / 0.85);
-          float lockShift = easeInOut((t - 3.36) / 0.40);
-
-          vec2 topSrc = vec2(0.50, 1.12);
-          vec2 dTop = (uv - topSrc) * vec2(0.72, 1.55);
-          float topGlow = exp(-dot(dTop, dTop) * 3.1) * settle;
-          col += vec3(0.085, 0.088, 0.102) * topGlow;
-
-          vec2 cSrc = vec2(0.50, 0.46);
-          vec2 dCtr = (uv - cSrc) * vec2(0.85, 1.75);
-          float ctrGlow = exp(-dot(dCtr, dCtr) * 3.6);
-          vec3 rubyAura = vec3(0.22, 0.024, 0.028);
-          vec3 titaniumMint = vec3(0.032, 0.14, 0.082);
-          col += mix(rubyAura, titaniumMint, lockShift * 0.55) * ctrGlow * 0.72;
-        }
+        // Delicate pearlescent crimson studio blush in upper-left that fades smoothly before 5.42s
+        float fadeToSearch = 1.0 - easeInOut((t - 4.70) / 0.65);
+        vec2 d1 = (uv - vec2(0.20, 1.05)) * vec2(0.85, 1.55);
+        float blush = exp(-dot(d1, d1) * 3.2) * easeOut(t / 0.45) * fadeToSearch;
+        col = mix(col, vec3(1.0, 0.925, 0.932), blush * 0.55);
 
         gl_FragColor = vec4(col, uAlpha);
       }
@@ -792,9 +756,8 @@ export function createIntroRig(scene, lockupP, promptP) {
 
   function updateSubFrame(t) {
     const active = t < IT.bam + 0.08;
-    const fadeOut = 1 - E.in(prog(t, IT.bam - 0.04, IT.bam + 0.04));
     bgMat.uniforms.uTime.value = t;
-    bgMat.uniforms.uAlpha.value = active ? fadeOut : 0;
+    bgMat.uniforms.uAlpha.value = active ? 1 : 0;
   }
 
   return { bgScene, bgMat, updateSubFrame };
@@ -802,10 +765,6 @@ export function createIntroRig(scene, lockupP, promptP) {
 
 // ============================================================================
 // 4. 3D CAMERA CHOREOGRAPHY:
-//    - Act 1 & 2 (0.00s – 2.815s): Clean 1:1 framing + subtle push on Verify click
-//    - Act 3 Whip-Cut (2.82s): Hard cut to angled 3D macro of Nova Arcade Gate header
-//      → smooth 3D pull-back across the 3 security checks → @Verified role reveal
-//      → punchy 3D zoom-in (4.92s–5.20s) straight into the studio product window!
 // ============================================================================
 const D0 = 5.4 / Math.tan(15 * Math.PI / 180);
 function IK(t, [px, py], dist, yaw = 0, pitch = 0, ap = 0, fov = 30) {

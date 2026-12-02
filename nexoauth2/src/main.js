@@ -212,10 +212,11 @@ const after = (t, a, k) => t < a ? 0 : Math.exp(-(t - a) * k);
 // impacts of the opening: subtle lens chromatic pulse on key beats + crisp punch on whip & BAM
 const kick = t => 0.16 * after(t, 0.44, 11) + 0.22 * after(t, IT.pillClick, 10) + 0.34 * after(t, IT.whipMacro, 12) + 0.26 * after(t, IT.ringLock, 10) + 0.85 * after(t, IT.bam, 11);
 function drawIntro(x, t) {
-  if (t < IT.bam - 0.06 || t >= IT.bam + 0.50) return;
-  const fl = Math.min(1, (t - IT.bam + 0.04) / 0.04) * Math.exp(-Math.max(0, t - IT.bam - 0.05) * 7.2);
+  if (t < IT.bam - 0.08 || t >= IT.bam + 0.42) return;
+  // Soft pearlescent studio veil bridging Act 3 smoothly into the floating search pill
+  const fl = 0.55 * Math.min(1, (t - IT.bam + 0.06) / 0.06) * Math.exp(-Math.max(0, t - IT.bam - 0.03) * 8.5);
   if (fl > 0.002) {
-    x.fillStyle = `rgba(255,255,255,${fl})`;
+    x.fillStyle = `rgba(248,248,250,${fl})`;
     x.fillRect(-20, -20, 1960, 1120);
   }
 }
@@ -367,20 +368,19 @@ function renderSub(t, jx, jy, seed) {
   const D = darkAt(t), inIntro = 1 - prog(t, IT.bam - 0.04, IT.bam + 0.06); bgP.u.uDark.value = D;
   introRig.updateSubFrame(t, camera);
   renderer.setRenderTarget(rtScene); renderer.clear(); renderer.autoClear = false;
-  if (t < IT.bam - 0.04) { renderer.render(introRig.bgScene, fsCam); }
-  else if (t < IT.bam + 0.08) { renderer.render(bgP.s, fsCam); renderer.render(introRig.bgScene, fsCam); }
+  if (t < IT.bam + 0.08) { renderer.render(introRig.bgScene, fsCam); }
   else { renderer.render(bgP.s, fsCam); }
   renderer.render(scene, camera); renderer.autoClear = true;
   copyP.u.tSrc.value = rtScene.texture; copyP.u.uTx.value.set(1 / RW, 1 / RH); run(copyP, rtHalf);
   copyP.u.tSrc.value = rtHalf.texture; copyP.u.uTx.value.set(2 / RW, 2 / RH); run(copyP, rtQ);
   const apQ = APER * (RH / 4) / 1080, maxQ = 11 * (RH / 4) / 540;
   dofP.u.uFocus.value = FOCUS; dofP.u.uAp.value = apQ; dofP.u.uMax.value = maxQ; dofP.u.tColor.value = rtQ.texture; run(dofP, rtDof);
-  brightP.u.tSrc.value = rtHalf.texture; brightP.u.uTx.value.set(2 / RW, 2 / RH); brightP.u.uTh.value = lerp(lerp(0.93, 0.6, D), 0.50, inIntro); run(brightP, BL[0].d);
+  brightP.u.tSrc.value = rtHalf.texture; brightP.u.uTx.value.set(2 / RW, 2 / RH); brightP.u.uTh.value = lerp(0.93, 0.6, D); run(brightP, BL[0].d);
   for (let i = 1; i < BL.length; i++) { downP.u.tSrc.value = BL[i - 1].d.texture; downP.u.uTx.value.set(1 / BL[i - 1].d.width, 1 / BL[i - 1].d.height); run(downP, BL[i].d); }
   for (let i = BL.length - 2; i >= 0; i--) { upP.u.tSrc.value = (i === BL.length - 2 ? BL[i + 1].d : BL[i + 1].u).texture; upP.u.tAdd.value = BL[i].d.texture; upP.u.uTx.value.set(1 / BL[i + 1].d.width, 1 / BL[i + 1].d.height); run(upP, BL[i].u); }
   finalP.u.uFocus.value = FOCUS; finalP.u.uAp.value = apQ; finalP.u.uMax.value = maxQ; finalP.u.uSeed.value = seed;
-  finalP.u.uCA.value = 0.004 + 0.022 * kick(t); finalP.u.uWorld.value = 1; finalP.u.uBloom.value = lerp(lerp(0.12, 0.34, D), 0.40, inIntro); finalP.u.uVig.value = lerp(lerp(0.1, 0.34, D), 0.06, inIntro);
-  { const f = t < 2.0 ? 0.0 : lerp(0.961, 0.012, D); finalP.u.uFadeC.value.set(f, f, f + (t < 2.0 ? 0 : 0.008 * (1 - D))); }
+  finalP.u.uCA.value = 0.004 + 0.018 * kick(t); finalP.u.uWorld.value = 1; finalP.u.uBloom.value = lerp(0.12, 0.34, D); finalP.u.uVig.value = lerp(0.10, 0.34, D) * (1 - 0.35 * inIntro);
+  { const f = lerp(0.961, 0.012, D); finalP.u.uFadeC.value.set(f, f, f + 0.008 * (1 - D)); }
   finalP.u.uFade.value = E.inOut(prog(t, 0, 0.32)) * (1 - E.inOut(prog(t, DUR - 0.9, DUR - 0.05)));
   run(finalP, rtFinal);
   accP.u.uW.value = 1 / SUB; renderer.setRenderTarget(rtAcc); renderer.autoClear = false; renderer.render(accP.s, fsCam); renderer.autoClear = true;
