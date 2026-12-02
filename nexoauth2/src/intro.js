@@ -146,27 +146,27 @@ function drawExactEmblemTrace(ctx, cx, cy, h, traceP, fadeOut) {
   ctx.lineJoin = 'round';
   ctx.globalCompositeOperation = 'lighter';
 
-  // Pass 1: Rich HDR crimson-orange neon bloom aura (catches HalfFloat bloom like @mythiqmotion!)
+  // Pass 1: Rich HDR pure NexOAuth2 crimson bloom aura (neutral G≈B so zero orange & zero pink!)
   ctx.save();
-  ctx.shadowColor = `rgba(255, 72, 18, ${0.95 * alpha})`;
+  ctx.shadowColor = `rgba(245, 18, 26, ${0.95 * alpha})`;
   ctx.shadowBlur = 28;
-  ctx.strokeStyle = `rgba(255, 72, 20, ${0.62 * alpha})`;
+  ctx.strokeStyle = `rgba(220, 16, 24, ${0.68 * alpha})`;
   ctx.lineWidth = 16.0;
   strokeTrimmedShapes(ctx, traceP);
   ctx.restore();
 
-  // Pass 2: Vibrant fiery orange-red neon body
+  // Pass 2: Vibrant pure NexOAuth2 crimson neon body (#FF262C)
   ctx.save();
-  ctx.shadowColor = `rgba(255, 110, 32, ${0.90 * alpha})`;
+  ctx.shadowColor = `rgba(255, 34, 42, ${0.92 * alpha})`;
   ctx.shadowBlur = 12;
-  ctx.strokeStyle = `rgba(255, 114, 36, ${0.96 * alpha})`;
+  ctx.strokeStyle = `rgba(255, 38, 44, ${0.96 * alpha})`;
   ctx.lineWidth = 8.6;
   strokeTrimmedShapes(ctx, traceP);
   ctx.restore();
 
-  // Pass 3: Hot incandescent amber-white filament core
+  // Pass 3: Crisp diamond-white laser filament core
   ctx.save();
-  ctx.strokeStyle = `rgba(255, 238, 202, ${0.98 * alpha})`;
+  ctx.strokeStyle = `rgba(255, 238, 240, ${0.98 * alpha})`;
   ctx.lineWidth = 3.4;
   strokeTrimmedShapes(ctx, traceP);
   ctx.restore();
@@ -284,8 +284,8 @@ export function drawLockupPanel(ctx, t) {
     wb.fillText('NexO', slideX, 122);
 
     const gR = wb.createLinearGradient(0, 70, 0, 170);
-    gR.addColorStop(0, '#FF564B');
-    gR.addColorStop(1, '#E11924');
+    gR.addColorStop(0, '#FF4D5E');
+    gR.addColorStop(1, '#DF1222');
     wb.fillStyle = gR;
     wb.fillText('Auth2', slideX + nexoW, 122);
 
@@ -368,33 +368,33 @@ export function drawLockupPanel(ctx, t) {
       ctx.translate(-(px + PILL_W / 2), -(py + PILL_H / 2));
       ctx.globalAlpha = clamp(pop * 2.2);
 
-      // A. Cooled Sleek Frosted Dark-Crimson/Amber Glass Pill
+      // A. Cooled Sleek Smoked Graphite & Deep-Crimson Frosted Glass Pill (NexOAuth2 brand palette!)
       if (heat < 0.995) {
         ctx.save();
-        ctx.shadowColor = `rgba(255, 68, 28, ${0.24 + 0.52 * clickWave + 0.16 * hover})`;
-        ctx.shadowBlur = 26 + 32 * clickWave;
+        ctx.shadowColor = `rgba(255, 32, 56, ${0.24 + 0.56 * clickWave + 0.18 * hover})`;
+        ctx.shadowBlur = 26 + 34 * clickWave;
         rr(ctx, px, py, PILL_W, PILL_H, 23);
         const gf = ctx.createLinearGradient(px, py, px + PILL_W, py + PILL_H);
         if (clickWave > 0.01) {
-          gf.addColorStop(0, `rgba(${Math.round(lerp(56, 232, clickWave))}, ${Math.round(lerp(22, 82, clickWave))}, 18, 0.95)`);
-          gf.addColorStop(0.55, `rgba(${Math.round(lerp(26, 152, clickWave))}, ${Math.round(lerp(12, 34, clickWave))}, 12, 0.93)`);
-          gf.addColorStop(1, `rgba(${Math.round(lerp(44, 198, clickWave))}, ${Math.round(lerp(16, 52, clickWave))}, 14, 0.95)`);
+          gf.addColorStop(0, `rgba(${Math.round(lerp(42, 228, clickWave))}, ${Math.round(lerp(14, 24, clickWave))}, ${Math.round(lerp(20, 46, clickWave))}, 0.95)`);
+          gf.addColorStop(0.55, `rgba(${Math.round(lerp(18, 148, clickWave))}, ${Math.round(lerp(14, 12, clickWave))}, ${Math.round(lerp(18, 28, clickWave))}, 0.94)`);
+          gf.addColorStop(1, `rgba(${Math.round(lerp(34, 196, clickWave))}, ${Math.round(lerp(12, 18, clickWave))}, ${Math.round(lerp(18, 38, clickWave))}, 0.95)`);
         } else {
-          gf.addColorStop(0, 'rgba(56, 22, 16, 0.88)');
-          gf.addColorStop(0.5, 'rgba(22, 10, 10, 0.92)');
-          gf.addColorStop(1, 'rgba(46, 18, 14, 0.88)');
+          gf.addColorStop(0, 'rgba(38, 13, 19, 0.90)');
+          gf.addColorStop(0.5, 'rgba(16, 13, 17, 0.93)');
+          gf.addColorStop(1, 'rgba(30, 11, 16, 0.90)');
         }
         ctx.fillStyle = gf;
         ctx.fill();
         ctx.restore();
 
-        // Crisp luminous rim border
+        // Crisp luminous crimson-rose & brushed-silver rim border
         rr(ctx, px + 1, py + 1, PILL_W - 2, PILL_H - 2, 22);
         const brd = ctx.createLinearGradient(px, py, px + PILL_W, py + PILL_H);
-        const bBoost = 0.40 + 0.48 * clickWave + 0.18 * hover;
-        brd.addColorStop(0, `rgba(255, 170, 112, ${bBoost})`);
-        brd.addColorStop(0.5, `rgba(255, 88, 52, ${bBoost * 0.55})`);
-        brd.addColorStop(1, `rgba(255, 142, 88, ${bBoost * 0.9})`);
+        const bBoost = 0.42 + 0.50 * clickWave + 0.18 * hover;
+        brd.addColorStop(0, `rgba(255, 132, 148, ${bBoost})`);
+        brd.addColorStop(0.5, `rgba(255, 48, 72, ${bBoost * 0.58})`);
+        brd.addColorStop(1, `rgba(225, 195, 205, ${bBoost * 0.72})`);
         ctx.strokeStyle = brd;
         ctx.lineWidth = 1.6 + 0.8 * clickWave;
         ctx.stroke();
@@ -407,24 +407,24 @@ export function drawLockupPanel(ctx, t) {
         const tw = ctx.measureText(label).width;
         const iw = 27, gap = 12;
         const cx0 = px + (PILL_W - (iw + gap + tw)) / 2;
-        ICON(ctx, ic, cx0, py + PILL_H / 2 - 13.5, 27, '#FFFFFF', 2.2);
+        ICON(ctx, ic, cx0, py + PILL_H / 2 - 13.5, 27, isHero && hover > 0.1 ? '#FFE4E8' : '#FFFFFF', 2.2);
         txt(ctx, label, cx0 + iw + gap, py + PILL_H / 2 + 1, 24.5, '#FFFFFF', 600);
         ctx.restore();
       }
 
-      // B. Blazing Incandescent Molten Overlay (left-hot white-gold -> burnt orange on right, matching @mythiqmotion!)
+      // B. Blazing Pure NexOAuth2 Crimson & Diamond-White Energy Overlay (G≈B: zero orange, zero pink!)
       if (heat > 0.005) {
         ctx.save();
         ctx.globalAlpha *= heat;
         ctx.globalCompositeOperation = 'lighter';
-        ctx.shadowColor = 'rgba(255, 108, 22, 0.95)';
+        ctx.shadowColor = 'rgba(235, 18, 26, 0.95)';
         ctx.shadowBlur = 42 * heat;
         rr(ctx, px, py, PILL_W, PILL_H, 23);
         const mg = ctx.createLinearGradient(px, py, px + PILL_W, py);
-        mg.addColorStop(0.00, '#FFFDF2');
-        mg.addColorStop(0.26, '#FFD875');
-        mg.addColorStop(0.68, '#FF8E25');
-        mg.addColorStop(1.00, '#D44812');
+        mg.addColorStop(0.00, '#FFFFFF');
+        mg.addColorStop(0.24, '#FF5458');
+        mg.addColorStop(0.64, '#E3141C');
+        mg.addColorStop(1.00, '#7A060B');
         ctx.fillStyle = mg;
         ctx.fill();
         ctx.restore();
@@ -488,9 +488,9 @@ function drawAppleHeadline(ctx, t, cy) {
 
     const g = ctx.createLinearGradient(0, cy - sz * 0.92, 0, cy + 6);
     if (w.red) {
-      g.addColorStop(0, '#FF6B63');
-      g.addColorStop(0.55, '#FF3B30');
-      g.addColorStop(1, '#D71920');
+      g.addColorStop(0, '#FF5C6C');
+      g.addColorStop(0.55, '#FF2838');
+      g.addColorStop(1, '#CE101E');
     } else {
       g.addColorStop(0, '#FFFFFF');
       g.addColorStop(0.62, '#F5F5F7');
@@ -629,7 +629,7 @@ export function drawPromptPanel(ctx, t) {
 
     ctx.beginPath();
     ctx.arc(0, 0, 30, spin, spin + Math.PI * 1.25);
-    ctx.strokeStyle = '#FF453A';
+    ctx.strokeStyle = '#FF2D3B';
     ctx.lineWidth = 3.5;
     ctx.stroke();
 
@@ -743,21 +743,27 @@ export function createIntroRig(scene, lockupP, promptP) {
 
         float inMacro = step(2.815, t);
         if (inMacro < 0.5) {
-          // Smooth, subtle organic corner glow (upper-left) — zero stripes!
+          // Smooth, subtle organic corner glow in signature NexOAuth2 deep crimson-ruby & cool obsidian (zero orange!)
           float ignite = easeOut((t - 0.14) / 0.52);
-          float pillPulse = 1.0 + 0.16 * sin(sat((t - 1.22) / 1.50) * 3.14159265);
+          float pillPulse = 1.0 + 0.18 * sin(sat((t - 1.24) / 1.50) * 3.14159265);
           vec2 src = vec2(0.22 + 0.03 * sin(t * 0.45), 1.08);
           vec2 d = (uv - src) * vec2(0.85, 1.55);
           float fall = exp(-dot(d, d) * 3.4);
 
-          // Very soft center ember warmth behind the emblem & pills
-          vec2 dc = (uv - vec2(0.5, 0.5)) * vec2(1.1, 1.8);
-          float centerWarm = exp(-dot(dc, dc) * 4.5) * 0.16 * easeOut(t / 0.35);
+          // Subtle secondary cool graphite-violet rim on bottom-right for luxury depth
+          vec2 src2 = vec2(0.84, -0.08);
+          vec2 d2 = (uv - src2) * vec2(0.90, 1.70);
+          float fall2 = exp(-dot(d2, d2) * 3.8) * ignite;
 
-          vec3 warmAmber = vec3(0.42, 0.088, 0.018);
-          vec3 deepCrimson = vec3(0.28, 0.024, 0.010);
-          col += mix(deepCrimson, warmAmber, sat(fall * 1.1)) * fall * ignite * pillPulse;
-          col += vec3(0.24, 0.035, 0.012) * centerWarm;
+          // Soft center ruby aura behind the emblem & pills
+          vec2 dc = (uv - vec2(0.5, 0.5)) * vec2(1.1, 1.8);
+          float centerRuby = exp(-dot(dc, dc) * 4.5) * 0.16 * easeOut(t / 0.35);
+
+          vec3 brightRuby = vec3(0.38, 0.016, 0.048);
+          vec3 deepCrimson = vec3(0.22, 0.008, 0.024);
+          col += mix(deepCrimson, brightRuby, sat(fall * 1.15)) * fall * ignite * pillPulse;
+          col += vec3(0.055, 0.025, 0.095) * fall2 * 0.55;
+          col += vec3(0.22, 0.012, 0.032) * centerRuby;
         } else {
           // Act 3: Ultra-clean Apple Keynote graphite/obsidian sweep (subtle titanium pearl & soft crimson/emerald horizon)
           float settle = easeOut((t - 2.82) / 0.85);
