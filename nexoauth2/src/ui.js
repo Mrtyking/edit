@@ -1,5 +1,5 @@
 // NexOAuth2 UI kit, drawn in the site's own page coordinates (1920 wide, as in the captures) and scaled into the window.
-import { C, E, clamp, lerp, prog, hash, rr, rgba, shade, font, sora, mono, txt, fit, ell, spaced, ICON, logo, wordmark } from './lib.js';
+import { C, E, clamp, lerp, prog, hash, rr, rgba, shade, font, sora, mono, txt, fit, ell, spaced, ICON, logo, wordmark, ES, tr } from './lib.js';
 
 export const W = 1600, H = 1000, CH = 52, S = W / 1920, PW = 1920, PH = Math.round((H - CH) / S);
 export const press = (t, tc, d = 0.2) => t >= tc && t < tc + d ? Math.sin((t - tc) / d * Math.PI) : 0;
@@ -63,6 +63,7 @@ export function btn(ctx, x, y, w, h, label, { kind = 'red', icon = null, iconR =
   else if (kind === 'dangerSoft') { rr(ctx, x, y, w, h, r); ctx.fillStyle = 'rgba(255,45,45,0.12)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,45,45,0.3)'; ctx.lineWidth = 1; ctx.stroke(); }
   else if (kind === 'discord') { rr(ctx, x, y, w, h, r); ctx.fillStyle = '#3B3D44'; ctx.fill(); }
   else { rr(ctx, x, y, w, h, r); ctx.fillStyle = kind === 'ghost' ? 'rgba(255,255,255,0.035)' : '#141416'; ctx.fill(); rr(ctx, x + 0.5, y + 0.5, w - 1, h - 1, r); ctx.strokeStyle = C.line2; ctx.lineWidth = 1; ctx.stroke(); }
+  label = tr(label);
   const col = kind === 'white' ? '#111' : kind === 'green' ? C.green : kind === 'dangerSoft' ? C.red2 : '#fff';
   font(ctx, size, weight); const tw = ctx.measureText(label).width, iw = icon ? size + 8 : 0, rw = iconR ? size + 6 : 0; let cx = x + w / 2 - (tw + iw + rw) / 2;
   if (icon) { ICON(ctx, icon, cx, y + h / 2 - size / 2, size, col, 2.2); cx += iw; }
@@ -91,6 +92,7 @@ export function toggle(ctx, x, y, on, { w = 32, h = 18, color = C.red } = {}) {
   ctx.beginPath(); ctx.arc(x + lerp(h / 2, w - h / 2, E.inOut(k)), y + h / 2, h / 2 - 3, 0, 7); ctx.fillStyle = '#fff'; ctx.fill();
 }
 export function chip(ctx, x, y, s, color, { icon = null, size = 12.5, h = 22, align = 'left', fill = 0.12, weight = 700 } = {}) {
+  s = tr(s);
   font(ctx, size, weight); const tw = ctx.measureText(s).width, iw = icon ? size + 5 : 0, w = tw + iw + 16;
   if (align === 'right') x -= w; if (align === 'center') x -= w / 2;
   rr(ctx, x, y, w, h, h / 2); ctx.fillStyle = rgba(color, fill); ctx.fill(); rr(ctx, x + 0.5, y + 0.5, w - 1, h - 1, h / 2); ctx.strokeStyle = rgba(color, 0.32); ctx.lineWidth = 1; ctx.stroke();
@@ -122,6 +124,7 @@ export function slider(ctx, x, y, w, v, { color = C.red, knob = 8 } = {}) {
   ctx.beginPath(); ctx.arc(x + w * v, y, knob, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.beginPath(); ctx.arc(x + w * v, y, knob - 3.2, 0, 7); ctx.fillStyle = color; ctx.fill();
 }
 export function seg(ctx, x, y, labels, active, { h = 28, size = 12.5, colors = null, pad = 12 } = {}) {   // segmented control, returns total width
+  labels = labels.map(tr);
   font(ctx, size, 600); const ws = labels.map(l => ctx.measureText(l).width + pad * 2), tot = ws.reduce((a, b) => a + b, 0) + 6;
   rr(ctx, x, y, tot, h, 8); ctx.fillStyle = '#0D0D0F'; ctx.fill(); rr(ctx, x + 0.5, y + 0.5, tot - 1, h - 1, 8); ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.stroke();
   let cx = x + 3; labels.forEach((l, i) => { const on = i === active, col = colors ? colors[i] : C.text;
@@ -146,6 +149,7 @@ export function menu(ctx, x, y, w, items, { sel = -1, hover = -1, p = 1, h = 36,
   ctx.restore();
 }
 export function toast(ctx, t, at, text, { icon = 'circlecheck', color = C.green, until = 1.9, x = PW - 40, y = PH - 120 } = {}) {
+  text = tr(text);
   const p = E.outBack(prog(t, at, at + 0.35), 1.5) * (1 - E.inOut(prog(t, at + until, at + until + 0.35))); if (p <= 0) return;
   font(ctx, 15, 700); const w = ctx.measureText(text).width + 70, h = 52;
   ctx.save(); ctx.globalAlpha *= clamp(p * 1.6); ctx.translate(0, (1 - p) * 26);
@@ -211,14 +215,15 @@ export function botHeader(ctx, x, y, w, { compact = false } = {}) {
 export const TABS = ['Overview', 'Servers', 'Verification', 'Members', 'Security', 'Logs', 'Migration', 'Analytics', 'Map', 'Webhooks', 'Appearance', 'Custom domain', 'Settings'];
 export const TAB_X = {};
 export function tabs(ctx, x, y, active) {
-  let cx = x; TABS.forEach(n => { const on = n === active; font(ctx, 14.5, on ? 700 : 600); const w = ctx.measureText(n).width; TAB_X[n] = cx + w / 2;
-    ctx.fillStyle = on ? '#fff' : '#8A8A93'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(n, cx, y); if (on) { rr(ctx, cx - 4, y + 18, w + 8, 3, 1.5); ctx.fillStyle = C.red; ctx.fill(); } cx += w + 28; });
+  let cx = x; TABS.forEach(n => { const on = n === active, dn = tr(n); font(ctx, 14.5, on ? 700 : 600); const w = ctx.measureText(dn).width; TAB_X[n] = cx + w / 2;
+    ctx.fillStyle = on ? '#fff' : '#8A8A93'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(dn, cx, y); if (on) { rr(ctx, cx - 4, y + 18, w + 8, 3, 1.5); ctx.fillStyle = C.red; ctx.fill(); } cx += w + 28; });
   ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(x - 8, y + 21, 1400, 1);
 }
 export function pageTitle(ctx, x, y, title, desc, { kicker = null, size = 30 } = {}) {
+  title = tr(title);
   if (kicker) { font(ctx, 11.5, 800); ctx.fillStyle = C.red2; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; spaced(ctx, kicker, x, y - 30, 2); }
   sora(ctx, size, 700); ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(title, x, y);
-  if (desc) { font(ctx, 15, 500); ctx.fillStyle = '#9A9AA3'; (Array.isArray(desc) ? desc : [desc]).forEach((d, i) => ctx.fillText(d, x, y + 36 + i * 21)); }
+  if (desc) { font(ctx, 15, 500); ctx.fillStyle = '#9A9AA3'; (Array.isArray(desc) ? desc : [desc]).forEach((d, i) => ctx.fillText(tr(d), x, y + 36 + i * 21)); }
 }
 export function statCard(ctx, x, y, w, h, lbl, value, sub, icon, { a = 1, subColor = '#8A8A93', spark = null } = {}) {
   ctx.save(); ctx.globalAlpha *= a; panel(ctx, x, y, w, h, 16, { fill: '#0E0E10' });

@@ -1,5 +1,5 @@
 // Scenes 2–5: nexoauth2.com → create the workspace → empty dashboard → connect the bot (4-step modal). The search before it is search.js.
-import { C, E, clamp, lerp, prog, hash, rr, rgba, font, sora, mono, txt, fit, ell, spaced, typed, ICON, logo, wordmark } from './lib.js';
+import { C, E, clamp, lerp, prog, hash, rr, rgba, font, sora, mono, txt, fit, ell, spaced, typed, ICON, logo, wordmark, ES, tr } from './lib.js';
 import { PW, PH, DEMO, press, appear, panel, divider, btn, input, toggle, chip, checkbox, checkMark, okCircle, spinner, toast, backdrop,
   pageBg, sidebar, topbar, pageTitle, statCard, cardHead, avatar, botTile, serverIcon, cursorAt, inRect } from './ui.js';
 import { TL } from './timeline.js';
@@ -16,18 +16,18 @@ function landing(ctx, t) {
   redGrid(ctx, 0, 0, PW, PH, 0.025); dots(ctx, t, 60, 0, PW, 0, PH, 1);
   // nav
   logo(ctx, 410, 36, 30); wordmark(ctx, 436, 36, 19);
-  let nx = 700; ['Features', 'Builder', 'Security', 'Developers', 'Pricing', 'FAQ'].forEach(n => { nx += txt(ctx, n, nx, 40, 15.5, '#E4E4E7', 600) + 28; });
-  txt(ctx, 'Sign in', 1316, 40, 15.5, '#E4E4E7', 600); btn(ctx, 1380, 22, 130, 36, 'Get Started', { iconR: 'arrow', size: 15, r: 10 });
+  let nx = ES ? 656 : 700; ['Features', 'Builder', 'Security', 'Developers', 'Pricing', 'FAQ'].forEach(n => { nx += txt(ctx, n, nx, 40, 15.5, '#E4E4E7', 600) + (ES ? 24 : 28); });
+  txt(ctx, 'Sign in', 1364, 40, 15.5, '#E4E4E7', 600, 'right'); btn(ctx, 1380, 22, 130, 36, 'Get Started', { iconR: 'arrow', size: 15, r: 10 });
   // hero
   const h0 = L.hero, bp = appear(t, h0, 0.5);
-  ctx.save(); ctx.globalAlpha *= bp; font(ctx, 12.5, 800); const bt = 'NEXOAUTH2 · DISCORD VERIFICATION AND MEMBER RECOVERY'; const bw = ctx.measureText(bt).width + bt.length * 2.2 + 46;
+  ctx.save(); ctx.globalAlpha *= bp; font(ctx, 12.5, 800); const bt = tr('NEXOAUTH2 · DISCORD VERIFICATION AND MEMBER RECOVERY'); const bw = ctx.measureText(bt).width + bt.length * 2.2 + 46;
   rr(ctx, 952 - bw / 2, 98, bw, 28, 14); ctx.fillStyle = 'rgba(255,45,45,0.08)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,45,45,0.35)'; ctx.lineWidth = 1; ctx.stroke();
   ctx.beginPath(); ctx.arc(952 - bw / 2 + 16, 112, 3.5, 0, 7); ctx.fillStyle = C.red; ctx.fill(); ctx.fillStyle = C.red2; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; spaced(ctx, bt, 952 - bw / 2 + 28, 112.5, 2.2); ctx.restore();
-  const word = (s, y, size, red, d) => { const p = E.outExpo(prog(t, h0 + d, h0 + d + 0.6)); ctx.save(); ctx.beginPath(); ctx.rect(0, y - size, PW, size * 1.3); ctx.clip(); sora(ctx, size, 700); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  const word = (s, y, size, red, d) => { s = tr(s); const p = E.outExpo(prog(t, h0 + d, h0 + d + 0.6)); ctx.save(); ctx.beginPath(); ctx.rect(0, y - size, PW, size * 1.3); ctx.clip(); sora(ctx, size, 700); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
     const gg = ctx.createLinearGradient(0, y - size, 0, y); if (red) { gg.addColorStop(0, '#FF4A4A'); gg.addColorStop(1, '#D4101B'); } else { gg.addColorStop(0, '#FFFFFF'); gg.addColorStop(1, '#BDBDC4'); } ctx.fillStyle = gg; ctx.fillText(s, 955, y + (1 - p) * size * 1.2); ctx.restore(); };
   word('Verification,', 196, 76, false, 0.08); word('Reimagined.', 268, 76, true, 0.2);
   const sp = appear(t, h0 + 0.45, 0.5); ctx.save(); ctx.globalAlpha *= sp; font(ctx, 18, 500); ctx.fillStyle = '#C8C8CE'; ctx.textAlign = 'center';
-  ctx.fillText('Build secure, customizable Discord verification experiences with powerful security controls,', 952, 300); ctx.fillText('analytics and automation-ready infrastructure.', 952, 326); ctx.restore();
+  ctx.fillText(tr('Build secure, customizable Discord verification experiences with powerful security controls,'), 952, 300); ctx.fillText(tr('analytics and automation-ready infrastructure.'), 952, 326); ctx.restore();
   const bb = appear(t, h0 + 0.6, 0.45); ctx.save(); ctx.globalAlpha *= bb; ctx.translate(0, (1 - bb) * 12);
   btn(ctx, 676, 360, 152, 46, 'Get Started', { iconR: 'arrow', size: 17, prs: press(t, L.click), r: 10, glow: 0.55 });
   btn(ctx, 841, 360, 188, 46, 'Explore Platform', { kind: 'dark', icon: 'compass', size: 17, r: 10 }); btn(ctx, 1041, 360, 188, 46, 'Join our Discord', { kind: 'dark', icon: 'discord', size: 17, r: 10 });
@@ -52,11 +52,11 @@ export function mock(ctx, t, x, y) {
   sec('WORKSPACE'); it('Overview', 'grid', true); it('Bots', 'bot'); sec('BOT WORKSPACE'); [['Servers', 'server'], ['Verification', 'shield'], ['Members', 'users'], ['Security', 'activity'], ['Logs', 'logs'], ['Migration', 'migrate'], ['Analytics', 'chart'], ['Member map', 'globe'], ['Webhooks', 'webhook'], ['Appearance', 'palette'], ['Custom domain', 'link']].forEach(([n, ic]) => it(n, ic));
   sec('ORGANIZATION'); [['IP tracker', 'radar'], ['Team', 'users'], ['Developer', 'code'], ['Billing', 'card'], ['Settings', 'cog']].forEach(([n, ic]) => it(n, ic));
   // content
-  font(ctx, 8.5, 800); ctx.fillStyle = C.red2; spaced(ctx, 'WORKSPACE · MAIN WORKSPACE', 172, 66, 1.4); sora(ctx, 17, 700); ctx.fillStyle = '#fff'; ctx.fillText('Welcome back, Alex', 172, 84);
+  font(ctx, 8.5, 800); ctx.fillStyle = C.red2; spaced(ctx, 'WORKSPACE · MAIN WORKSPACE', 172, 66, 1.4); sora(ctx, 17, 700); ctx.fillStyle = '#fff'; ctx.fillText(tr('Welcome back, Alex'), 172, 84);
   input(ctx, 838, 70, 170, 22, '', { ph: 'Search anything…', icon: 'search', size: 9.5 });
   const S = [['Verified members', '27,190', 'All time', 'users'], ['Verification rate', '94.2%', 'Last 30 days', 'circlecheck'], ['Security events', '312', 'Last 30 days', 'shield'], ['Active bots', '3 / 5', '0 offline', 'bot'], ['Servers', '9', '27,190 members total', 'server']];
   S.forEach(([l, v, s, ic], i) => { const cx = 170 + i * 169.5; panel(ctx, cx, 104, 162, 76, 10, { fill: '#0F0F11' }); txt(ctx, l, cx + 10, 120, 9.5, '#9A9AA3', 600); ICON(ctx, ic, cx + 140, 113, 11, C.red2, 1.6); sora(ctx, 18, 700); ctx.fillStyle = '#fff'; ctx.fillText(v, cx + 10, 145); txt(ctx, s, cx + 10, 166, 8.5, '#8A8A93', 600); });
-  panel(ctx, 170, 190, 498, 130, 10, { fill: '#0F0F11' }); txt(ctx, 'Verification volume · 30 days', 180, 205, 9.5, '#9A9AA3', 600); sora(ctx, 13, 700); ctx.fillStyle = '#fff'; ctx.fillText('27,190 verified', 180, 222); txt(ctx, '+12.4%', 655, 214, 9, C.green, 700, 'right');
+  panel(ctx, 170, 190, 498, 130, 10, { fill: '#0F0F11' }); txt(ctx, 'Verification volume · 30 days', 180, 205, 9.5, '#9A9AA3', 600); sora(ctx, 13, 700); ctx.fillStyle = '#fff'; ctx.fillText(tr('27,190 verified'), 180, 222); txt(ctx, '+12.4%', 655, 214, 9, C.green, 700, 'right');
   const pts = [...Array(30).keys()].map(i => 0.25 + 0.04 * i * 0.6 + 0.08 * Math.sin(i * 1.3) + 0.05 * hash(i)); const drawP = clamp(prog(t, L.mock + 0.2, L.mock + 1.3));
   ctx.save(); ctx.beginPath(); ctx.rect(176, 230, 486 * drawP + 2, 90); ctx.clip(); ctx.beginPath(); pts.forEach((v, i) => { const px = 180 + i * 16.4, py = 310 - v * 70; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
   ctx.strokeStyle = C.red; ctx.lineWidth = 1.6; ctx.stroke(); ctx.lineTo(180 + 29 * 16.4, 314); ctx.lineTo(180, 314); ctx.closePath(); const ag = ctx.createLinearGradient(0, 240, 0, 314); ag.addColorStop(0, 'rgba(255,45,45,0.35)'); ag.addColorStop(1, 'rgba(255,45,45,0)'); ctx.fillStyle = ag; ctx.fill(); ctx.restore();
@@ -76,14 +76,16 @@ function signup(ctx, t) {
   // right half: red atmosphere + grid + copy
   ctx.save(); ctx.beginPath(); ctx.rect(960, 0, 960, PH); ctx.clip(); let g = ctx.createRadialGradient(1420, -60, 0, 1420, -60, 760); g.addColorStop(0, 'rgba(150,10,16,0.6)'); g.addColorStop(1, 'rgba(40,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(960, 0, 960, PH);
   redGrid(ctx, 960, 0, PW, PH, 0.03); dots(ctx, t, 34, 980, PW, 0, PH, 7); ctx.restore(); ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(960, 0, 1, PH);
-  sora(ctx, 40, 700); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#fff'; ctx.fillText('Verification', 1017, 360); ctx.fillText('infrastructure your', 1017, 406); ctx.fillStyle = '#C9C9CF'; ctx.fillText('community ', 1017, 452);
-  const cw = ctx.measureText('community ').width; ctx.fillStyle = C.red; ctx.fillText('can trust.', 1017 + cw, 452);
+  sora(ctx, ES ? 37 : 40, 700); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#fff';
+  ctx.fillText(ES ? 'Infraestructura de' : 'Verification', 1017, 360); ctx.fillText(ES ? 'verificación en la que' : 'infrastructure your', 1017, 406);
+  const cPart = ES ? 'tu comunidad ' : 'community '; ctx.fillStyle = '#C9C9CF'; ctx.fillText(cPart, 1017, 452);
+  const cw = ctx.measureText(cPart).width; ctx.fillStyle = C.red; ctx.fillText(ES ? 'confía.' : 'can trust.', 1017 + cw, 452);
   ['Visual verification page builder', 'Confidence-scored risk indicators', 'Isolated multi-bot workspaces', 'Signed webhooks and audit logs'].forEach((s, i) => { okCircle(ctx, 1025, 502 + i * 32, 8, 1, C.red); txt(ctx, s, 1043, 502 + i * 32, 15.5, '#E4E4E7', 500); });
   panel(ctx, 1017, 648, 448, 106, 16, { fill: 'rgba(255,255,255,0.03)', stroke: C.line2 }); ICON(ctx, 'shieldcheck', 1038, 670, 16, C.red2); txt(ctx, 'Secure by design', 1062, 679, 15, '#fff', 700);
   txt(ctx, 'NexOAuth2 never asks for Discord passwords or tokens. OAuth2 and bot', 1038, 706, 12.5, '#A1A1AA', 500); txt(ctx, 'credentials stay on the server.', 1038, 726, 12.5, '#A1A1AA', 500);
   // left: the form
   logo(ctx, 56, 46, 30); wordmark(ctx, 82, 46, 19);
-  sora(ctx, 34, 700); ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('Create your workspace', 288, 219); txt(ctx, 'Start building secure verification experiences in minutes.', 288, 256, 15, '#9A9AA3', 500);
+  sora(ctx, 34, 700); ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(tr('Create your workspace'), 288, 219); txt(ctx, 'Start building secure verification experiences in minutes.', 288, 256, 15, '#9A9AA3', 500);
   btn(ctx, 288, 298, 384, 44, 'Sign up with Discord', { kind: 'dark', icon: 'discord', size: 15 });
   ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fillRect(288, 374, 168, 1); ctx.fillRect(504, 374, 168, 1); txt(ctx, 'OR', 480, 374, 12, '#71717A', 700, 'center');
   const f = (a, b) => (t >= a[0] - 0.05 && t < b) ? 1 : 0;
@@ -150,7 +152,7 @@ function connectModal(ctx, t) {
   const s = stepAt(t), ts = [B.modal, B.next1, B.next2, B.done][s], hp = E.inOut(prog(t, ts, ts + 0.3)), h = s === 0 ? STEP_H[0] : lerp(STEP_H[s - 1], STEP_H[s], hp), y = modalY(h);
   ctx.save(); ctx.globalAlpha *= clamp(op * 1.4) * (1 - cl); const sc = 0.94 + 0.06 * op - 0.03 * cl; ctx.translate(960, 562); ctx.scale(sc, sc); ctx.translate(-960, -562);
   panel(ctx, MX, y, MW, h, 18, { fill: '#0E0E10', stroke: C.line2, shadow: 50 });
-  sora(ctx, 21, 700); ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s === 3 ? 'Bot connected' : 'Connect your Discord bot', MX + 20, y + 34); ICON(ctx, 'x', MX + MW - 38, y + 24, 18, '#8A8A93');
+  sora(ctx, 21, 700); ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(tr(s === 3 ? 'Bot connected' : 'Connect your Discord bot'), MX + 20, y + 34); ICON(ctx, 'x', MX + MW - 38, y + 24, 18, '#8A8A93');
   if (s < 3) { txt(ctx, 'Your own application gives the roles in your servers. Every bot gets', MX + 20, y + 66, 14.5, '#A1A1AA', 500); txt(ctx, 'an isolated workspace.', MX + 20, y + 86, 14.5, '#A1A1AA', 500); stepper(ctx, MX + 20, y + 124, s, t); }
   ctx.save(); ctx.beginPath(); const ct = s === 3 ? 60 : 140; ctx.rect(MX, y + ct, MW, h - ct); ctx.clip(); const cf = s === 0 ? 1 : E.out(prog(t, ts + 0.05, ts + 0.35)); ctx.globalAlpha *= cf; ctx.translate((1 - cf) * 24, 0);
   const by = y + 160;

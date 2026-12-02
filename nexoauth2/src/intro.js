@@ -6,7 +6,7 @@
 //   Act 3 (2.82s – 5.42s): Sculptural Apple White Porcelain Dynamic Capsule ("Nova Arcade") + Apple-Pay
 //                          emerald check + "#1D1D1F" Keynote headline → seamless 3D glide into "nexoauth2" search!
 import * as THREE from 'three';
-import { C, E, clamp, lerp, prog, rr, rgba, font, sora, txt, ICON, logo } from './lib.js';
+import { C, E, clamp, lerp, prog, rr, rgba, font, sora, txt, ICON, logo, ES, tr } from './lib.js';
 import { DEMO, serverIcon, checkMark } from './ui.js';
 
 export const IW = 1920, IH = 1080;
@@ -404,14 +404,15 @@ export function drawLockupPanel(ctx, t) {
         const contentA = clamp((1 - heat) * 1.45);
         ctx.save();
         ctx.globalAlpha *= contentA;
+        const dispLabel = tr(label);
         font(ctx, 24.5, 600);
-        const tw = ctx.measureText(label).width;
+        const tw = ctx.measureText(dispLabel).width;
         const iw = 27, gap = 12;
         const cx0 = px + (PILL_W - (iw + gap + tw)) / 2;
         const icCol = clickWave > 0.45 ? '#FFFFFF' : '#E3121E';
         const txCol = clickWave > 0.45 ? '#FFFFFF' : '#1D1D1F';
         ICON(ctx, ic, cx0, py + PILL_H / 2 - 13.5, 27, icCol, 2.2);
-        txt(ctx, label, cx0 + iw + gap, py + PILL_H / 2 + 1, 24.5, txCol, 600);
+        txt(ctx, dispLabel, cx0 + iw + gap, py + PILL_H / 2 + 1, 24.5, txCol, 600);
         ctx.restore();
       }
 
@@ -468,13 +469,18 @@ const APPLE_PILLS = [
 ];
 
 function drawAppleHeadline(ctx, t, cy) {
-  const words = [
+  const words = ES ? [
+    { text: 'Cada', red: false },
+    { text: 'miembro.', red: false },
+    { text: 'Verificado', red: false },
+    { text: 'al instante.', red: true },
+  ] : [
     { text: 'Every', red: false },
     { text: 'member.', red: false },
     { text: 'Instantly', red: false },
     { text: 'verified.', red: true },
   ];
-  const sz = 78;
+  const sz = ES ? 70 : 78;
   sora(ctx, sz, 700);
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
@@ -690,12 +696,13 @@ export function drawPromptPanel(ctx, t) {
       ctx.lineWidth = 1;
       ctx.stroke();
 
+      const dispLabel = tr(label);
       font(ctx, 15, 700);
-      const tw = ctx.measureText(label).width;
+      const tw = ctx.measureText(dispLabel).width;
       const iw = 18, igap = 9;
       const lx = px + (pw - (iw + igap + tw)) / 2;
       ICON(ctx, ic, lx, py + ySlide + (ph - 18) / 2, 18, '#E3121E', 2.1);
-      txt(ctx, label, lx + iw + igap, py + ySlide + ph / 2 + 0.5, 15, '#1D1D1F', 700);
+      txt(ctx, dispLabel, lx + iw + igap, py + ySlide + ph / 2 + 0.5, 15, '#1D1D1F', 700);
       ctx.restore();
     });
   }

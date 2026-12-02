@@ -1,6 +1,6 @@
 // Scenes 16–24, the dashboard montage: members → a member's profile → security center → member map → IP tracker → analytics →
 // temp mail → custom domain → bot transfer. Every name, ID, IP and address is invented.
-import { C, E, clamp, lerp, prog, hash, rr, rgba, font, sora, mono, txt, fit, ell, spaced, typed, ICON, logo } from './lib.js';
+import { C, E, clamp, lerp, prog, hash, rr, rgba, font, sora, mono, txt, fit, ell, spaced, typed, ICON, logo, tr } from './lib.js';
 import { PW, PH, DEMO, press, appear, panel, divider, btn, input, toggle, chip, okCircle, checkMark, spinner, toast, backdrop, dropdown, slider, seg,
   pageBg, sidebar, topbar, botHeader, tabs, pageTitle, statCard, cardHead, avatar, serverIcon, cursorAt } from './ui.js';
 import { TL } from './timeline.js';
@@ -107,8 +107,8 @@ function security(ctx, t) {
   panel(ctx, 957, 380, 823, 196, 18); txt(ctx, 'Risk thresholds', 977, 408, 16, '#fff', 800, 'left', 'SORA'); txt(ctx, 'Combined score weighted by confidence (0–100)', 977, 430, 12.5, '#8A8A93', 500);
   const bx = 977, bw = 783, by = 478; const gg = ctx.createLinearGradient(bx, 0, bx + bw, 0); gg.addColorStop(0, '#22C55E'); gg.addColorStop(0.45, '#F5B544'); gg.addColorStop(1, '#FF2D2D'); rr(ctx, bx, by - 4, bw, 8, 4); ctx.fillStyle = gg; ctx.fill();
   const sk = E.inOut(prog(t, SE.sliders[0], SE.sliders[1])), rv = lerp(50, 35, sk), bv = lerp(90, 75, sk);
-  [[rv, 'Send to review from', C.amber], [bv, 'Block from', C.red]].forEach(([v, l, c], i) => { const x = bx + bw * v / 100; ctx.fillStyle = '#fff'; ctx.fillRect(x - 1, by - 12, 2, 24); ctx.beginPath(); ctx.arc(x, by, 8, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.beginPath(); ctx.arc(x, by, 4.5, 0, 7); ctx.fillStyle = c; ctx.fill();
-    txt(ctx, l, i ? bx + bw : bx, by + 40, 13, '#A1A1AA', 600, i ? 'right' : 'left'); txt(ctx, String(Math.round(v)), i ? bx + bw - (font(ctx, 13, 600), ctx.measureText(l).width) - 10 : bx + (font(ctx, 13, 600), ctx.measureText(l).width) + 10, by + 40, 13, c, 800, i ? 'right' : 'left'); });
+  [[rv, 'Send to review from', C.amber], [bv, 'Block from', C.red]].forEach(([v, l, c], i) => { const dl = tr(l), x = bx + bw * v / 100; ctx.fillStyle = '#fff'; ctx.fillRect(x - 1, by - 12, 2, 24); ctx.beginPath(); ctx.arc(x, by, 8, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.beginPath(); ctx.arc(x, by, 4.5, 0, 7); ctx.fillStyle = c; ctx.fill();
+    txt(ctx, dl, i ? bx + bw : bx, by + 40, 13, '#A1A1AA', 600, i ? 'right' : 'left'); txt(ctx, String(Math.round(v)), i ? bx + bw - (font(ctx, 13, 600), ctx.measureText(dl).width) - 10 : bx + (font(ctx, 13, 600), ctx.measureText(dl).width) + 10, by + 40, 13, c, 800, i ? 'right' : 'left'); });
   txt(ctx, 'Scores below 35 pass automatically. Between 35 and 75 the member waits for your review.', bx, by + 74, 12.5, '#71717A', 500);
   SCARDS.forEach(([ic, n, d, act, conf], i) => { const x = 381 + (i % 2) * 707, y = 596 + Math.floor(i / 2) * 176, p = appear(t, SE.cards[0] + i * 0.1, 0.45); if (p <= 0) return;
     ctx.save(); ctx.globalAlpha *= p; ctx.translate(0, (1 - p) * 24); panel(ctx, x, y, 692, 160, 18);

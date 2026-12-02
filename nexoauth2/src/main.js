@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { TL, FPS, DUR, CUT, OUT_DUR, srcTime, CARDS, CAPS, WORDS, darkAt } from './timeline.js';
 import { APP, LAYERS, setImages, toWin } from './app.js';
-import { C, E, clamp, lerp, prog, hash, rr, rgba, font, sora, txt, spaced, ICON, logo, wordmark, setLogo } from './lib.js';
+import { C, E, clamp, lerp, prog, hash, rr, rgba, font, sora, txt, spaced, ICON, logo, wordmark, setLogo, ES, tr } from './lib.js';
 import { btn } from './ui.js';
 import { searchDraw, SW, SH } from './search.js';
 import { IW, IH, IT, drawLockupPanel, drawPromptPanel, createIntroRig, getIntroCameraKeys } from './intro.js';
@@ -251,9 +251,14 @@ function drawOverlay(t) {
   const [p0, p1] = TL.pricing;
   if (t >= p0 - 0.1 && t < p1 + 0.5) {
     const fo = E.inOut(prog(t, p1 - 0.3, p1 + 0.3)); x.save(); x.globalAlpha = 1 - fo; x.translate(960, 540); x.scale(1 - 0.06 * fo, 1 - 0.06 * fo); x.translate(-960, -540);
-    const kp = E.outQuint(prog(t, p0 + 0.05, p0 + 0.5)); font(x, 18, 800); x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillStyle = rgba('#E3121E', kp); spaced(x, 'PRICING', 960, 178 + (1 - kp) * 12, 6, 'center');
-    headline(x, 'Simple pricing for every community.', 960, 262, 60, p0 + 0.1, t);
-    const PL = [['Free', '$0', '/ month', 'Free forever', ['1 workspace · 1 bot · 1 server', 'Verification page templates', 'Core risk indicators', '7-day logs']],
+    const kp = E.outQuint(prog(t, p0 + 0.05, p0 + 0.5)); font(x, 18, 800); x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillStyle = rgba('#E3121E', kp); spaced(x, ES ? 'PRECIOS' : 'PRICING', 960, 178 + (1 - kp) * 12, 6, 'center');
+    headline(x, ES ? 'Precios simples para cada comunidad.' : 'Simple pricing for every community.', 960, 262, ES ? 56 : 60, p0 + 0.1, t);
+    const PL = ES ? [
+      ['Gratis', '$0', '/ mes', 'Gratis para siempre', ['1 espacio · 1 bot · 1 servidor', 'Plantillas de verificación', 'Indicadores base de riesgo', '7 días de registros']],
+      ['Pro', '$10', '/ mes', '10% dto. pago anual', ['3 espacios · 5 bots', 'Embeds y log de verificación', 'Webhooks y migraciones', '30 días de registros']],
+      ['Business', '$20', '/ mes', '15% dto. pago anual', ['Editor visual personalizado', 'Rastreador IP y anti-VPN', 'API REST y llaves API', '90 días de registros']],
+      ['Lifetime', '$200', 'pago único', 'Paga una vez, tuyo siempre', ['Todo lo de Business', 'Sin límite de bots o puestos', '365 días de registros', 'Un solo pago único']],
+    ] : [['Free', '$0', '/ month', 'Free forever', ['1 workspace · 1 bot · 1 server', 'Verification page templates', 'Core risk indicators', '7-day logs']],
       ['Pro', '$10', '/ month', '10% off billed yearly', ['3 workspaces · 5 bots', 'Embeds & verification log', 'Webhooks & migrations', '30-day logs']],
       ['Business', '$20', '/ month', '15% off billed yearly', ['Custom page builder', 'IP tracker & VPN checks', 'REST API & API keys', '90-day logs']],
       ['Lifetime', '$200', 'one-time', 'Pay once, keep it forever', ['Everything in Business', 'No limits on bots or seats', '365-day logs', 'One-time payment']]];
@@ -264,7 +269,7 @@ function drawOverlay(t) {
       x.save(); x.shadowColor = hot ? 'rgba(255,30,40,0.45)' : 'rgba(0,0,0,0.08)'; x.shadowBlur = hot ? 60 : 40; x.shadowOffsetY = hot ? 10 : 16; rr(x, cx, cy, cw, chh + (hot ? 28 : 0), 22); x.fillStyle = hot ? '#111113' : '#FFFFFF'; x.fill(); x.restore();
       rr(x, cx, cy, cw, chh + (hot ? 28 : 0), 22); const g = x.createLinearGradient(cx, cy, cx, cy + chh); g.addColorStop(0, hot ? '#1E0A0C' : '#FFFFFF'); g.addColorStop(1, hot ? '#0E0E10' : '#FBFBFD'); x.fillStyle = g; x.fill();
       rr(x, cx + 0.75, cy + 0.75, cw - 1.5, chh + (hot ? 28 : 0) - 1.5, 21); x.strokeStyle = hot ? 'rgba(255,70,70,0.8)' : 'rgba(0,0,0,0.08)'; x.lineWidth = 1.5; x.stroke();
-      if (hot) { font(x, 12.5, 800); const tw = x.measureText('MOST POPULAR').width + 26; rr(x, cx + cw - tw - 20, cy + 22, tw, 26, 13); x.fillStyle = C.red; x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; spaced(x, 'MOST POPULAR', cx + cw - 20 - tw / 2, cy + 35.5, 1, 'center'); }
+      if (hot) { const popLbl = ES ? 'MÁS POPULAR' : 'MOST POPULAR'; font(x, 12.5, 800); const tw = x.measureText(popLbl).width + 26; rr(x, cx + cw - tw - 20, cy + 22, tw, 26, 13); x.fillStyle = C.red; x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; spaced(x, popLbl, cx + cw - 20 - tw / 2, cy + 35.5, 1, 'center'); }
       txt(x, n, cx + 30, cy + 46, 24, hot ? '#fff' : '#1D1D1F', 700, 'left', 'SORA');
       const slam = E.outBack(prog(t, p0 + 0.55 + i * 0.1, p0 + 0.9 + i * 0.1), 2.2); sora(x, 64, 800); x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.save(); x.translate(cx + 30, cy + 150); x.scale(0.8 + 0.2 * slam, 0.8 + 0.2 * slam);
       x.fillStyle = hot ? '#fff' : '#1D1D1F'; x.fillText(pr, 0, 0); const pw = x.measureText(pr).width; x.restore(); font(x, 17, 600); x.fillStyle = hot ? '#A1A1AA' : '#86868B'; x.textAlign = 'left'; x.fillText(per, cx + 38 + pw * (0.8 + 0.2 * slam), cy + 150);
@@ -273,10 +278,11 @@ function drawOverlay(t) {
       feats.forEach((f, j) => { const fp = E.outQuint(prog(t, p0 + 0.8 + i * 0.1 + j * 0.06, p0 + 1.2 + i * 0.1 + j * 0.06)); x.save(); x.globalAlpha *= fp; x.translate((1 - fp) * 14, 0);
         x.strokeStyle = hot ? C.red2 : '#E3121E'; x.lineWidth = 2.6; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); const fy = cy + 262 + j * 50; x.moveTo(cx + 32, fy - 2); x.lineTo(cx + 39, fy + 5); x.lineTo(cx + 52, fy - 9); x.stroke();
         txt(x, f, cx + 66, fy, 17, hot ? '#E4E4E7' : '#3A3A3C', 600); x.restore(); });
-      btn(x, cx + 30, cy + chh - 72, cw - 60, 48, i === 0 ? 'Start free' : i === 3 ? 'Get Lifetime' : `Choose ${n}`, { kind: hot ? 'red' : 'dark', size: 17, glow: hot ? 0.5 : 0 });
+      const bLbl = ES ? (i === 0 ? 'Empezar gratis' : i === 3 ? 'Obtener Lifetime' : `Elegir ${n}`) : (i === 0 ? 'Start free' : i === 3 ? 'Get Lifetime' : `Choose ${n}`);
+      btn(x, cx + 30, cy + chh - 72, cw - 60, 48, bLbl, { kind: hot ? 'red' : 'dark', size: 17, glow: hot ? 0.5 : 0 });
       x.restore();
     });
-    const up = E.outQuint(prog(t, p0 + 1.3, p0 + 1.8)); font(x, 20, 600); x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.globalAlpha = up; x.fillStyle = INK2; x.fillText('Every plan includes unlimited verified members.', 960, 936 + (1 - up) * 10); x.globalAlpha = 1;
+    const up = E.outQuint(prog(t, p0 + 1.3, p0 + 1.8)); font(x, 20, 600); x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.globalAlpha = up; x.fillStyle = INK2; x.fillText(ES ? 'Todos los planes incluyen miembros verificados ilimitados.' : 'Every plan includes unlimited verified members.', 960, 936 + (1 - up) * 10); x.globalAlpha = 1;
     x.restore();
   }
   // ---- CTA
@@ -287,15 +293,15 @@ function drawOverlay(t) {
       if (e > 0) lit(x, c => { c.globalAlpha = clamp(e * 1.4); if (e < 1) c.filter = `blur(${((1 - e) * 22).toFixed(1)}px)`; c.translate(960, 300); c.scale(sc, sc); c.translate(-960, -300);
         logo(c, 960, 300, 250, { shine: prog(t, c0 + 1.4, c0 + 2.1), glow: clamp(e * 1.4) }); }, 0.35 + 0.9 * (1 - e), 26); }
     const wp = E.outExpo(prog(t, c0 + 0.7, c0 + 1.35)); x.save(); x.globalAlpha = wp; x.translate(0, (1 - wp) * 30); wordmark(x, 960, 510, 92, 'center', 1, INK); x.restore();
-    if (t > c0 + 1.0) headline(x, 'Verification, Reimagined.', 960, 610, 40, c0 + 1.0, t, { red: [1] });
+    if (t > c0 + 1.0) headline(x, ES ? 'Verificación, Reinventada.' : 'Verification, Reimagined.', 960, 610, 40, c0 + 1.0, t, { red: [1] });
     const bp = E.outBack(prog(t, c0 + 1.45, c0 + 1.9), 1.8); if (bp > 0) { x.save(); x.globalAlpha = clamp(bp); x.translate(960, 700); x.scale(bp, bp); x.translate(-960, -700);
       const pr = t > c0 + 2.6 && t < c0 + 2.82 ? Math.sin((t - c0 - 2.6) / 0.22 * Math.PI) : 0;
-      btn(x, 960 - 400, 668, 380, 66, 'Get Started — free', { iconR: 'arrow', size: 22, prs: pr, glow: 0.6, r: 14 });
+      btn(x, 960 - 400, 668, 380, 66, ES ? 'Empezar — gratis' : 'Get Started — free', { iconR: 'arrow', size: 22, prs: pr, glow: 0.6, r: 14 });
       x.save(); x.shadowColor = 'rgba(88,101,242,0.4)'; x.shadowBlur = 22; x.shadowOffsetY = 4; rr(x, 980, 668, 380, 66, 14); x.fillStyle = '#5865F2'; x.fill(); x.restore();
       font(x, 21, 700); const dw = x.measureText('discord.gg/nexoauth2').width, dx = 1170 - (30 + 12 + dw) / 2;   // Discord mark + link, centred in the button
       ICON(x, 'discord', dx, 686, 30, '#FFFFFF'); x.fillStyle = '#fff'; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText('discord.gg/nexoauth2', dx + 42, 702); x.restore(); }
     const up = E.outQuint(prog(t, c0 + 1.8, c0 + 2.3)); font(x, 30, 800); x.globalAlpha = up; x.fillStyle = INK; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; spaced(x, 'nexoauth2.com', 960, 836 + (1 - up) * 10, 3, 'center');
-    font(x, 19, 600); x.fillStyle = INK2; x.fillText('Discord verification and member recovery · Free plan available', 960, 878 + (1 - up) * 10); x.globalAlpha = 1;
+    font(x, 19, 600); x.fillStyle = INK2; x.fillText(ES ? 'Verificación en Discord y recuperación de miembros · Plan gratis disponible' : 'Discord verification and member recovery · Free plan available', 960, 878 + (1 - up) * 10); x.globalAlpha = 1;
   }
   ovTex.needsUpdate = true;
 }

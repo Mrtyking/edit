@@ -1,4 +1,6 @@
 // Shared 2D helpers for the NexOAuth2 promo: easing, palette, shapes, text, icons and the logo.
+import { ES, tr } from './i18n.js';
+export { ES, tr };
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const prog = (t, a, b) => clamp((t - a) / (b - a));
@@ -35,16 +37,17 @@ export function font(ctx, size, weight = 600, fam = 'MAN') { ctx.font = `${weigh
 export function sora(ctx, size, weight = 700) { ctx.font = `${weight} ${size}px SORA`; }
 export function mono(ctx, size, weight = 500) { ctx.font = `${weight} ${size}px JBM`; }
 export function txt(ctx, s, x, y, size, color, weight = 600, align = 'left', fam = 'MAN', base = 'middle') {
-  ctx.font = `${weight} ${size}px ${fam}`; ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = base; ctx.fillText(s, x, y); return ctx.measureText(s).width;
+  s = tr(s); ctx.font = `${weight} ${size}px ${fam}`; ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = base; ctx.fillText(s, x, y); return ctx.measureText(s).width;
 }
 // text shrunk until it fits maxW (never overflows its box)
 export function fit(ctx, s, x, y, maxW, size, color, weight = 600, align = 'left', fam = 'MAN') {
-  let sz = size; ctx.font = `${weight} ${sz}px ${fam}`; while (ctx.measureText(s).width > maxW && sz > 7) { sz -= 0.5; ctx.font = `${weight} ${sz}px ${fam}`; }
+  s = tr(s); let sz = size; ctx.font = `${weight} ${sz}px ${fam}`; while (ctx.measureText(s).width > maxW && sz > 7) { sz -= 0.5; ctx.font = `${weight} ${sz}px ${fam}`; }
   ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); return ctx.measureText(s).width;
 }
 // text cut with "…" so it never leaves its box
-export function ell(ctx, s, maxW) { if (ctx.measureText(s).width <= maxW) return s; let t = s; while (t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1); return t + '…'; }
+export function ell(ctx, s, maxW) { s = tr(s); if (ctx.measureText(s).width <= maxW) return s; let t = s; while (t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1); return t + '…'; }
 export function spaced(ctx, str, x, y, sp, align = 'left') {
+  str = tr(str);
   let w = 0; const ws = [...str].map(ch => { const m = ctx.measureText(ch).width; w += m + sp; return m; }); w -= sp;
   let cx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x; const a = ctx.textAlign; ctx.textAlign = 'left';
   [...str].forEach((ch, i) => { ctx.fillText(ch, cx, y); cx += ws[i] + sp; }); ctx.textAlign = a; return w;

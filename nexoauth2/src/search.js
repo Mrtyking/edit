@@ -1,7 +1,7 @@
 // The opening search, Apple-style (no browser, no third-party brand): a search bar floats into the white studio tilted in 3D,
 // "nexoauth2" is typed, the suggestion is clicked, the bar folds into a dark pill and unfolds into the nexoauth2.com result card,
 // "Open nexoauth2.com" is clicked and the browser window arrives with the site. Drawn on its own 3D panel (main.js).
-import { C, E, clamp, lerp, prog, rr, rgba, font, sora, txt, fit, typed, ICON, logo, wordmark } from './lib.js';
+import { C, E, clamp, lerp, prog, rr, rgba, font, sora, txt, fit, typed, ICON, logo, wordmark, ES, tr } from './lib.js';
 import { cursor } from './ui.js';
 import { TL } from './timeline.js';
 
@@ -64,10 +64,12 @@ export function searchDraw(ctx, t) {
     const X = CARD.x, Y = CARD.y, it = (i, f) => { const p = E.outQuint(prog(t, S.card + 0.2 + i * 0.06, S.card + 0.65 + i * 0.06)); ctx.save(); ctx.globalAlpha *= ca * p; ctx.translate(0, (1 - p) * 12); f(); ctx.restore(); };
     it(0, () => { logo(ctx, X + 74, Y + 70, 60); txt(ctx, 'nexoauth2.com', X + 120, Y + 58, 19, '#1D1D1F', 700); ctx.beginPath(); ctx.arc(X + 126, Y + 84, 4.5, 0, 7); ctx.fillStyle = C.green; ctx.fill(); txt(ctx, 'Official site  ·  Secure connection', X + 138, Y + 84, 14.5, '#6E6E73', 500);
       ICON(ctx, 'lock', X + CARD.w - 64, Y + 56, 22, '#AEAEB2', 2); });
-    it(1, () => { sora(ctx, 34, 700); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#1D1D1F'; ctx.fillText('Discord verification,', X + 44, Y + 162); const w = ctx.measureText('Discord verification, ').width; ctx.fillStyle = '#E3121E'; ctx.fillText('reimagined.', X + 44 + w, Y + 162); });
+    it(1, () => { sora(ctx, ES ? 31 : 34, 700); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#1D1D1F';
+      const p1 = ES ? 'Verificación en Discord,' : 'Discord verification,', p2 = ES ? 'reinventada.' : 'reimagined.';
+      ctx.fillText(p1, X + 44, Y + 162); const w = ctx.measureText(p1 + ' ').width; ctx.fillStyle = '#E3121E'; ctx.fillText(p2, X + 44 + w, Y + 162); });
     it(2, () => { txt(ctx, 'Official OAuth2 verification, VPN and alt detection, member', X + 44, Y + 196, 16.5, '#6E6E73', 500); txt(ctx, 'recovery and analytics for your Discord server.', X + 44, Y + 220, 16.5, '#6E6E73', 500); });
     it(3, () => { const n = Math.round(27190 * E.out(prog(t, S.card + 0.3, S.card + 1.1))).toLocaleString('en-US'); let cx = X + 44;
-      [[`${n} verified`, 'usercheck'], ['Free plan', 'sparkles'], ['Since 2024', 'calendar']].forEach(([s, ic]) => { font(ctx, 14, 700); const w = ctx.measureText(s).width + 46; rr(ctx, cx, Y + 248, w, 32, 16); ctx.fillStyle = '#F2F2F4'; ctx.fill(); ICON(ctx, ic, cx + 12, Y + 256, 16, '#E3121E', 2); txt(ctx, s, cx + 34, Y + 264.5, 14, '#3A3A3C', 700); cx += w + 10; }); });
+      [[`${n} verified`, 'usercheck'], ['Free plan', 'sparkles'], ['Since 2024', 'calendar']].forEach(([s, ic]) => { const ds = tr(s); font(ctx, 14, 700); const w = ctx.measureText(ds).width + 46; rr(ctx, cx, Y + 248, w, 32, 16); ctx.fillStyle = '#F2F2F4'; ctx.fill(); ICON(ctx, ic, cx + 12, Y + 256, 16, '#E3121E', 2); txt(ctx, ds, cx + 34, Y + 264.5, 14, '#3A3A3C', 700); cx += w + 10; }); });
     it(4, () => { const [bx, by, bw, bh] = OPEN, pr = t >= S.open && t < S.open + 0.22 ? Math.sin((t - S.open) / 0.22 * Math.PI) : 0, s = 1 - 0.05 * pr; ctx.save(); ctx.translate(bx + bw / 2, by + bh / 2); ctx.scale(s, s); ctx.translate(-bx - bw / 2, -by - bh / 2);
       ctx.save(); ctx.shadowColor = 'rgba(255,30,40,0.4)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 6; rr(ctx, bx, by, bw, bh, 27); const g = ctx.createLinearGradient(bx, by, bx + bw, by + bh); g.addColorStop(0, '#FF3B3B'); g.addColorStop(1, '#D9101E'); ctx.fillStyle = g; ctx.fill(); ctx.restore();
       const tw = txt(ctx, 'Open nexoauth2.com', bx + 30, by + bh / 2 + 1, 18, '#FFFFFF', 700); ICON(ctx, 'arrowupright', bx + 38 + tw, by + bh / 2 - 10, 20, '#FFFFFF', 2.4); ctx.restore();

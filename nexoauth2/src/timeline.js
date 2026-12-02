@@ -1,4 +1,5 @@
 // Every timing of the NexOAuth2 promo, in seconds of the final video. Picture (src/*.js) and sound (audio.py) both read these.
+import { ES } from './i18n.js';
 export const FPS = 60, DUR = 91.0;
 
 // Full 91.0 s timeline: 3D intro (0.00–5.42 s) → floating search bar (5.42–9.60 s) → product window (9.60–91.0 s).
@@ -51,26 +52,27 @@ export const TL = {
 };
 
 // big Apple-style statements between chapters (the window behind goes soft)
-export const CARDS = [
+export const CARDS = ES ? [
+  { t: [18.85, 20.05], a: 'Conecta tu propio bot.', b: 'Tu app de Discord. Tu espacio. Aislado.' },
+  { t: [26.95, 28.05], a: 'Diseña cada píxel.', b: '70 componentes · 40 plantillas de página' },
+  { t: [35.35, 36.4], a: 'Publica en Discord.', b: 'Embeds con botones, con tu propia marca.' },
+  { t: [47.75, 48.9], a: 'Y luego, un clic.', b: 'Esto es lo que ven tus miembros.' },
+  { t: [58.75, 59.85], a: 'Conoce a cada miembro.', b: 'Señales reales, no suposiciones.' },
+] : [
   { t: [18.85, 20.05], a: 'Bring your own bot.', b: 'Your Discord app. Your workspace. Isolated.' },
   { t: [26.95, 28.05], a: 'Design every pixel.', b: '70 components · 40 page presets' },
   { t: [35.35, 36.4], a: 'Publish to Discord.', b: 'Embeds with buttons, in your brand.' },
   { t: [47.75, 48.9], a: 'Then, one click.', b: 'This is what your members see.' },
   { t: [58.75, 59.85], a: 'Know every member.', b: 'Signals, not guesses.' },
 ];
-// small captions over the fast feature montage
-export const CAPS = [
-  { t: [63.5, 66.3], k: 'SECURITY CENTER', a: 'Tunable risk signals. You decide what gets blocked.' },
-  { t: [66.5, 69.7], k: 'MEMBER MAP', a: 'Where your community verifies from, live.' },
-  { t: [69.9, 72.9], k: 'IP TRACKER', a: 'Location, network, VPN, proxy and Tor in one look.' },
-  { t: [73.1, 76.7], k: 'ANALYTICS', a: 'From the first visit to the role, every step measured.' },
-  { t: [76.9, 77.95], k: 'TEMP MAIL', a: 'Disposable inboxes on NexOAuth2 domains.' },
-  { t: [78.1, 79.15], k: 'CUSTOM DOMAIN', a: 'verify.yourserver.com, SSL included.' },
-  { t: [79.3, 82.1], k: 'BOT TRANSFER', a: 'Hand a bot over with everything it has.' },
-];
+// small captions over the fast feature montage (disabled so bottom UI cards stay 100% unobstructed)
+export const CAPS = [];
 // giant word drifting behind the window, per chapter
-export const WORDS = [[5.7, 'SEARCH'], [9.10, 'START'], [18.9, 'BOTS'], [27.0, 'DESIGN'], [35.4, 'EMBEDS'], [42.8, 'LOGS'], [47.8, 'VERIFY'], [58.8, 'MEMBERS'],
-  [63.4, 'SECURITY'], [66.4, 'WORLD'], [69.8, 'TRACE'], [73.0, 'INSIGHT'], [76.8, 'TOOLS'], [79.2, 'TRANSFER']];
+export const WORDS = ES
+  ? [[5.7, 'BUSCAR'], [9.10, 'INICIO'], [18.9, 'BOTS'], [27.0, 'DISEÑO'], [35.4, 'EMBEDS'], [42.8, 'LOGS'], [47.8, 'VERIFICAR'], [58.8, 'MIEMBROS'],
+     [63.4, 'SEGURIDAD'], [66.4, 'MUNDO'], [69.8, 'RASTREO'], [73.0, 'DATOS'], [76.8, 'EXTRAS'], [79.2, 'TRASPASO']]
+  : [[5.7, 'SEARCH'], [9.10, 'START'], [18.9, 'BOTS'], [27.0, 'DESIGN'], [35.4, 'EMBEDS'], [42.8, 'LOGS'], [47.8, 'VERIFY'], [58.8, 'MEMBERS'],
+     [63.4, 'SECURITY'], [66.4, 'WORLD'], [69.8, 'TRACE'], [73.0, 'INSIGHT'], [76.8, 'TOOLS'], [79.2, 'TRANSFER']];
 
 // studio light per chapter, Apple-style: 0 = white studio, 1 = graphite (charcoal black). Each change crossfades over 0.8 s,
 // always under a title card or a big move so it reads as the lights changing, not a cut. A third number sets a faster change (the intro's bam).

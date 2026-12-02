@@ -1,6 +1,6 @@
 // Scenes 10–15, the member's side: the embed in Discord → "Leaving Discord" → the verification page → Discord authorize →
 // checks pass → "You're verified" → the green log lands in #verify-logs and the member moves to Verified.
-import { C, E, clamp, lerp, prog, hash, rr, rgba, font, sora, mono, txt, fit, ell, spaced, typed, ICON, logo } from './lib.js';
+import { C, E, clamp, lerp, prog, hash, rr, rgba, font, sora, mono, txt, fit, ell, spaced, typed, ICON, logo, ES } from './lib.js';
 import { PW, PH, DEMO, press, appear, btn, okCircle, checkMark, spinner, avatar, serverIcon, cursorAt } from './ui.js';
 import { TL } from './timeline.js';
 import { DC, msgHead, welcomeEmbed, embedH, IMG_BLOCK, logEmbed, verifyCard, cardH, auroraBg, botAvatar, appTag } from './scenes_b.js';
@@ -85,7 +85,15 @@ function vpage(ctx, t) {
 }
 // Discord's authorize screen
 const AU = TL.oauth, AW = { x: 720, y: 120, w: 480, h: 860 }, AUTH = [AW.x + AW.w - 236, AW.y + AW.h - 64, 216, 44];
-const SCOPE_L = ['Access your username, avatar and banner', 'Access your email address', 'Access your third-party connections', 'Know what servers you’re in', 'Join servers for you',
+const SCOPE_L = ES ? [
+  'Acceder a tu usuario, avatar y banner',
+  'Acceder a tu correo electrónico',
+  'Acceder a tus conexiones externas',
+  'Saber en qué servidores estás',
+  'Unirte a servidores automáticamente',
+  'Leer tu información de miembro (apodo, roles y fecha de ingreso) en tus servidores',
+  'Actualizar tu estado de conexión y metadatos para esta aplicación',
+] : ['Access your username, avatar and banner', 'Access your email address', 'Access your third-party connections', 'Know what servers you’re in', 'Join servers for you',
   'Read your member info (nickname, roles, join date) for servers you belong to', 'Update your connection and metadata for this application'];
 function oauth(ctx, t) {
   const g = ctx.createLinearGradient(0, 0, PW, PH); g.addColorStop(0, '#404EED'); g.addColorStop(0.55, '#3B3FD6'); g.addColorStop(1, '#1E2A8F'); ctx.fillStyle = g; ctx.fillRect(0, 0, PW, PH);

@@ -1,5 +1,5 @@
 // Scenes 6–9: verification pages → the page editor → the embed editor → the verification log (Appearance).
-import { C, E, clamp, lerp, prog, hash, rr, rgba, font, sora, mono, txt, fit, ell, spaced, typed, ICON, logo, wordmark } from './lib.js';
+import { C, E, clamp, lerp, prog, hash, rr, rgba, font, sora, mono, txt, fit, ell, spaced, typed, ICON, logo, wordmark, ES, tr } from './lib.js';
 import { PW, PH, DEMO, press, appear, panel, divider, btn, input, toggle, chip, okCircle, spinner, toast, backdrop, dropdown, menu, slider,
   pageBg, sidebar, topbar, botHeader, tabs, pageTitle, avatar, botTile, serverIcon, cursorAt } from './ui.js';
 import { TL } from './timeline.js';
@@ -54,7 +54,9 @@ function drawCover(ctx, img, x, y, w, h) {
   ctx.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, x, y, w, h);
 }
 // welcome embed (Discord components v2: text, media and the link button inside one container)
-export const EMB = { title: 'Welcome to Nova Arcade', desc: 'Verify to unlock every channel.', w: 556 };
+export const EMB = ES
+  ? { title: 'Bienvenido a Nova Arcade', desc: 'Verifícate para desbloquear todos los canales.', w: 556 }
+  : { title: 'Welcome to Nova Arcade', desc: 'Verify to unlock every channel.', w: 556 };
 export const IMG_BLOCK = 305;   // 16:9 media (526 × 296) + gap
 export function embedH({ img = 1, btnK = 1, date = 1 } = {}) { return 80 + IMG_BLOCK * img + 41 * btnK + 22 * date; }
 export function welcomeEmbed(ctx, t, x, y, { w = EMB.w, title = EMB.title, desc = EMB.desc, img = 1, btnK = 1, date = 1, prs = 0, hover = 0, ph = false } = {}) {
@@ -128,7 +130,7 @@ export function verifyCard(ctx, t, cx, top, { w = 395, R = 10, badge = 0, checks
   if (badge > 0) { const k = E.outBack(clamp(badge), 2); ctx.save(); ctx.globalAlpha *= clamp(badge * 2); ctx.translate(x0, y + 13); ctx.scale(k, k); ctx.translate(-x0, -y - 13);
     rr(ctx, x0, y, 178, 26, 13); ctx.fillStyle = 'rgba(255,45,45,0.14)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,70,70,0.45)'; ctx.stroke(); ICON(ctx, 'shieldcheck', x0 + 10, y + 6, 14, C.red2, 2.2); txt(ctx, 'Official verification', x0 + 30, y + 13.5, 12.5, '#FFB4B4', 700); ctx.restore(); }
   y += 40 * bk;
-  sora(ctx, 28, 700); ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('Verification required', x0, y + 14); y += 48;
+  sora(ctx, 28, 700); ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(tr('Verification required'), x0, y + 14); y += 48;
   PARA.forEach((l, i) => fit(ctx, l, x0, y + i * 21, iw, 15, '#B4B4BB', 500)); y += 100;
   ctx.fillStyle = 'rgba(255,255,255,0.07)'; ctx.fillRect(x0, y - 8, iw, 1); y += 8;
   rr(ctx, x0, y, iw, 86, R); ctx.fillStyle = 'rgba(255,255,255,0.025)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.07)'; ctx.stroke();
@@ -204,9 +206,9 @@ function templateModal(ctx, t) {
   txt(ctx, 'Create a verification page', MOD.x + 18, MOD.y + 26, 19, '#fff', 700, 'left', 'SORA'); ICON(ctx, 'x', MOD.x + MOD.w - 36, MOD.y + 16, 18, '#8A8A93');
   txt(ctx, 'Start from a professionally designed preset. Then customize everything.', MOD.x + 18, MOD.y + 53, 14.5, '#A1A1AA', 500);
   let cx = MOD.x + 18; [['All', '40'], ['Essentials', '7'], ['Gaming', '6'], ['Roleplay', '3'], ['Community', '5'], ['Store', '3'], ['Education', '4']].forEach(([n, c], i) => {
-    font(ctx, 13.5, 600); const w = ctx.measureText(n).width + ctx.measureText(c).width + 30; if (cx + w > MOD.x + MOD.w - 18) return;
+    const dn = tr(n); font(ctx, 13.5, 600); const w = ctx.measureText(dn).width + ctx.measureText(c).width + 30; if (cx + w > MOD.x + MOD.w - 18) return;
     rr(ctx, cx, MOD.y + 78, w, 26, 13); ctx.fillStyle = i ? '#121214' : 'rgba(255,45,45,0.14)'; ctx.fill(); ctx.strokeStyle = i ? C.line2 : 'rgba(255,70,70,0.55)'; ctx.lineWidth = 1; ctx.stroke();
-    const nw = txt(ctx, n, cx + 12, MOD.y + 91.5, 13.5, i ? '#C4C4CA' : '#fff', i ? 600 : 700); txt(ctx, c, cx + 18 + nw, MOD.y + 91.5, 11, '#8A8A93', 600); cx += w + 8; });
+    const nw = txt(ctx, dn, cx + 12, MOD.y + 91.5, 13.5, i ? '#C4C4CA' : '#fff', i ? 600 : 700); txt(ctx, c, cx + 18 + nw, MOD.y + 91.5, 11, '#8A8A93', 600); cx += w + 8; });
   const sel = t >= P.pick ? 2 : 0, cur = cursorAt(t, SC.pages.cursor);
   TPL.forEach((tp, i) => { const r = tplRect(i), p = appear(t, P.modal + 0.08 + i * 0.025, 0.35); if (p <= 0) return; ctx.save(); ctx.globalAlpha *= p; ctx.translate(0, (1 - p) * 10);
     const hov = cur[0] >= r[0] && cur[0] <= r[0] + r[2] && cur[1] >= r[1] && cur[1] <= r[1] + r[3]; tplCard(ctx, r, tp, i === sel, hov); ctx.restore(); });
@@ -320,7 +322,7 @@ const EM = TL.embed, LG = TL.logcfg;
 const SUBT = [['Embed editor', 385, 128], ['Verification log', 517, 134], ['Default branding', 655, 128]];
 function appearanceFrame(ctx, t, sub) {
   pageBg(ctx); sidebar(ctx, t, 'Appearance');
-  sora(ctx, 30, 700); ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('Appearance', 380, 82);
+  sora(ctx, 30, 700); ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(tr('Appearance'), 380, 82);
   txt(ctx, 'Discord embeds, the verification log message and the default branding of this bot workspace.', 380, 114, 15, '#9A9AA3', 500);
   btn(ctx, 1623, 88, 157, 34, 'Page editor', { kind: 'dark', icon: 'wand', size: 14 });
   rr(ctx, 381, 141, 406, 32, 9); ctx.fillStyle = '#0D0D0F'; ctx.fill(); ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.stroke();
