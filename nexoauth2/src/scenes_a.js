@@ -31,8 +31,17 @@ function landing(ctx, t) {
   const bb = appear(t, h0 + 0.6, 0.45); ctx.save(); ctx.globalAlpha *= bb; ctx.translate(0, (1 - bb) * 12);
   btn(ctx, 676, 360, 152, 46, 'Get Started', { iconR: 'arrow', size: 17, prs: press(t, L.click), r: 10, glow: 0.55 });
   btn(ctx, 841, 360, 188, 46, 'Explore Platform', { kind: 'dark', icon: 'compass', size: 17, r: 10 }); btn(ctx, 1041, 360, 188, 46, 'Join our Discord', { kind: 'dark', icon: 'discord', size: 17, r: 10 });
-  [['shieldcheck', 'OAuth2 server-side by design', 690], ['sparkles', 'Visual page builder', 897], ['dot', 'No bot tokens in the browser', 1043]].forEach(([ic, s, x]) => { if (ic === 'dot') { ctx.beginPath(); ctx.arc(x + 4, 431, 3.5, 0, 7); ctx.fillStyle = C.green; ctx.fill(); } else ICON(ctx, ic, x - 4, 423, 15, C.red2); txt(ctx, s, x + 14, 431, 14, '#B4B4BB', 500); });
-  panel(ctx, 811, 448, 283, 28, 14, { fill: 'rgba(255,255,255,0.03)', stroke: C.line2 }); ICON(ctx, 'calendar', 822, 455, 14, C.red2); const w1 = txt(ctx, 'Online for ', 844, 462, 14, '#A1A1AA', 500); const w2 = txt(ctx, '2 years, 10 months', 844 + w1, 462, 14, '#fff', 800); txt(ctx, ' · since 2024', 844 + w1 + w2, 462, 14, '#A1A1AA', 500);
+  { const feats = [['shieldcheck', 'OAuth2 server-side by design'], ['sparkles', 'Visual page builder'], ['dot', 'No bot tokens in the browser']];
+    font(ctx, 14, 500);
+    const items = feats.map(([ic, s]) => { const ds = tr(s); return [ic, ds, 18 + ctx.measureText(ds).width]; });
+    const totW = items.reduce((a, b) => a + b[2], 0) + 28 * (items.length - 1);
+    let fx = 952 - totW / 2;
+    items.forEach(([ic, ds, iw]) => { if (ic === 'dot') { ctx.beginPath(); ctx.arc(fx + 4, 431, 3.5, 0, 7); ctx.fillStyle = C.green; ctx.fill(); } else ICON(ctx, ic, fx - 2, 423, 15, C.red2); txt(ctx, ds, fx + 16, 431, 14, '#B4B4BB', 500); fx += iw + 28; }); }
+  { const s1 = tr('Online for '), s2 = tr('2 years, 10 months'), s3 = tr(' · since 2024');
+    font(ctx, 14, 500); const m1 = ctx.measureText(s1).width, m3 = ctx.measureText(s3).width; font(ctx, 14, 800); const m2 = ctx.measureText(s2).width;
+    const pw = 34 + m1 + m2 + m3 + 16, px = 952 - pw / 2;
+    panel(ctx, px, 448, pw, 28, 14, { fill: 'rgba(255,255,255,0.03)', stroke: C.line2 }); ICON(ctx, 'calendar', px + 11, 455, 14, C.red2);
+    const w1 = txt(ctx, s1, px + 33, 462, 14, '#A1A1AA', 500); const w2 = txt(ctx, s2, px + 33 + w1, 462, 14, '#fff', 800); txt(ctx, s3, px + 33 + w1 + w2, 462, 14, '#A1A1AA', 500); }
   ctx.restore();
   const mp = E.outQuint(prog(t, L.mock, L.mock + 0.7)); if (mp > 0) { ctx.save(); ctx.globalAlpha *= mp; ctx.translate(0, (1 - mp) * 60); mock(ctx, t, 443, 496); ctx.restore(); }
 }
@@ -43,7 +52,7 @@ export function mock(ctx, t, x, y) {
   rr(ctx, 0.5, 0.5, w - 1, h - 1, 18); ctx.strokeStyle = 'rgba(255,60,60,0.35)'; ctx.lineWidth = 1; ctx.stroke();
   [0, 1, 2].forEach(i => { ctx.beginPath(); ctx.arc(20 + i * 18, 23, 5, 0, 7); ctx.fillStyle = '#3A3A3F'; ctx.fill(); });
   rr(ctx, 378, 10, 192, 26, 13); ctx.fillStyle = '#141416'; ctx.fill(); ctx.beginPath(); ctx.arc(392, 23, 3, 0, 7); ctx.fillStyle = C.green; ctx.fill(); mono(ctx, 11.5); ctx.fillStyle = '#C8C8CE'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('nexoauth2.com/dashboard', 402, 23.5);
-  ICON(ctx, 'activity', 885, 16, 14, C.red2); txt(ctx, 'Demo · sample data', 904, 23.5, 12, '#A1A1AA', 600); ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(0, 46, w, 1);
+  { const tw = txt(ctx, 'Demo · sample data', w - 16, 23.5, 12, '#A1A1AA', 600, 'right'); ICON(ctx, 'activity', w - 35 - tw, 16, 14, C.red2); } ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(0, 46, w, 1);
   // mini sidebar
   ctx.fillStyle = '#0A0A0B'; ctx.fillRect(0, 47, 158, h - 47); ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.fillRect(158, 47, 1, h - 47);
   panel(ctx, 8, 56, 142, 32, 8, { fill: '#111113' }); logo(ctx, 22, 72, 18); txt(ctx, 'Main workspace', 36, 67, 10.5, '#fff', 700); txt(ctx, 'Plan Business', 36, 79, 8.5, C.dim, 600);
@@ -80,7 +89,7 @@ function signup(ctx, t) {
   ctx.fillText(ES ? 'Infraestructura de' : 'Verification', 1017, 360); ctx.fillText(ES ? 'verificación en la que' : 'infrastructure your', 1017, 406);
   const cPart = ES ? 'tu comunidad ' : 'community '; ctx.fillStyle = '#C9C9CF'; ctx.fillText(cPart, 1017, 452);
   const cw = ctx.measureText(cPart).width; ctx.fillStyle = C.red; ctx.fillText(ES ? 'confía.' : 'can trust.', 1017 + cw, 452);
-  ['Visual verification page builder', 'Confidence-scored risk indicators', 'Isolated multi-bot workspaces', 'Signed webhooks and audit logs'].forEach((s, i) => { okCircle(ctx, 1025, 502 + i * 32, 8, 1, C.red); txt(ctx, s, 1043, 502 + i * 32, 15.5, '#E4E4E7', 500); });
+  ['Visual verification page builder', 'Confidence-scored risk indicators', 'A workspace for every bot', 'Signed webhooks and audit logs'].forEach((s, i) => { okCircle(ctx, 1025, 502 + i * 32, 8, 1, C.red); txt(ctx, s, 1043, 502 + i * 32, 15.5, '#E4E4E7', 500); });
   panel(ctx, 1017, 648, 448, 106, 16, { fill: 'rgba(255,255,255,0.03)', stroke: C.line2 }); ICON(ctx, 'shieldcheck', 1038, 670, 16, C.red2); txt(ctx, 'Secure by design', 1062, 679, 15, '#fff', 700);
   txt(ctx, 'NexOAuth2 never asks for Discord passwords or tokens. OAuth2 and bot', 1038, 706, 12.5, '#A1A1AA', 500); txt(ctx, 'credentials stay on the server.', 1038, 726, 12.5, '#A1A1AA', 500);
   // left: the form
@@ -90,7 +99,7 @@ function signup(ctx, t) {
   ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fillRect(288, 374, 168, 1); ctx.fillRect(504, 374, 168, 1); txt(ctx, 'OR', 480, 374, 12, '#71717A', 700, 'center');
   const f = (a, b) => (t >= a[0] - 0.05 && t < b) ? 1 : 0;
   txt(ctx, 'Full name', 288, 413, 14.5, '#fff', 700); input(ctx, 288, 427, 183, 34, typed(DEMO.owner, t, SU.name[0], SU.name[1]), { focus: f(SU.name, SU.ws[0]), caret: t >= SU.name[0] - 0.05 && t < SU.ws[0], t, size: 14.5 });
-  txt(ctx, 'Workspace name', 488, 413, 14.5, '#fff', 700); input(ctx, 488, 427, 184, 34, typed(DEMO.ws, t, SU.ws[0], SU.ws[1]), { ph: 'My community', focus: f(SU.ws, SU.mail[0]), caret: f(SU.ws, SU.mail[0]), t, size: 14.5 });
+  txt(ctx, 'Workspace name', 488, 413, 14.5, '#fff', 700); input(ctx, 488, 427, 184, 34, typed(tr(DEMO.ws), t, SU.ws[0], SU.ws[1]), { ph: 'My community', focus: f(SU.ws, SU.mail[0]), caret: f(SU.ws, SU.mail[0]), t, size: 14.5 });
   txt(ctx, 'Work email', 288, 482, 14.5, '#fff', 700); input(ctx, 288, 495, 384, 34, typed(DEMO.email, t, SU.mail[0], SU.mail[1]), { focus: f(SU.mail, SU.pass[0]), caret: f(SU.mail, SU.pass[0]), t, size: 14.5 });
   const pw = 'n0vaArcade!2026';
   txt(ctx, 'Password', 288, 550, 14.5, '#fff', 700); input(ctx, 288, 563, 384, 34, typed(pw, t, SU.pass[0], SU.pass[1]), { dots: true, focus: f(SU.pass, SU.pass2[0]), caret: f(SU.pass, SU.pass2[0]), t, right: 'eye', size: 14.5 });
@@ -104,11 +113,12 @@ function signup(ctx, t) {
   else if (cf < 1) { spinner(ctx, 314, 757, 10, t, '#F38020'); txt(ctx, 'Verifying…', 338, 757, 14, '#E4E4E7', 500); }
   else { ctx.beginPath(); ctx.arc(314, 757, 13, 0, 7); ctx.fillStyle = '#16A34A'; ctx.fill(); checkMark(ctx, 314, 757, 8, '#fff', E.out(prog(t, SU.cf[1], SU.cf[1] + 0.25)), 2.6); txt(ctx, 'Success!', 338, 757, 14, '#E4E4E7', 600); }
   ctx.save(); ctx.translate(628 - 12 * 1.4, 728); ctx.scale(1.4, 1.4); ctx.fillStyle = '#F38020'; ctx.fill(CF_BIG); ctx.fillStyle = '#FAAE40'; ctx.fill(CF_SMALL); ctx.restore();
-  font(ctx, 8.5, 800); ctx.fillStyle = '#E4E4E7'; ctx.textAlign = 'center'; spaced(ctx, 'CLOUDFLARE', 628, 764, 0.8, 'center'); font(ctx, 8, 600); ctx.fillStyle = '#9A9AA3'; ctx.fillText('Privacy · Help', 628, 776);
+  font(ctx, 8.5, 800); ctx.fillStyle = '#E4E4E7'; ctx.textAlign = 'center'; spaced(ctx, 'CLOUDFLARE', 628, 764, 0.8, 'center'); font(ctx, 8, 600); ctx.fillStyle = '#9A9AA3'; ctx.fillText(tr('Privacy · Help'), 628, 776);
   // create
   const busy = t >= SU.busy[0] && t < SU.busy[1] + 0.3;
   btn(ctx, 289, 813, 383, 44, busy ? '' : 'Create account', { size: 15.5, prs: press(t, SU.create), glow: 0.5 }); if (busy) spinner(ctx, 480, 835, 10, t);
-  const ha = txt(ctx, 'Already have an account? ', 375, 890, 14.5, '#9A9AA3', 500); txt(ctx, 'Sign in', 375 + ha, 890, 14.5, C.red2, 600);
+  { const a1 = tr('Already have an account? '), a2 = tr('Sign in'); font(ctx, 14.5, 500); const w1 = ctx.measureText(a1).width; font(ctx, 14.5, 600); const w2 = ctx.measureText(a2).width;
+    const x0 = 480 - (w1 + w2) / 2; txt(ctx, a1, x0, 890, 14.5, '#9A9AA3', 500); txt(ctx, a2, x0 + w1, 890, 14.5, C.red2, 600); }
   txt(ctx, '© 2026 NexOAuth2 · Privacy · Terms', 480, 1040, 12, '#5B5B63', 500, 'center');
 }
 // ================================================================ dashboard overview (empty on day one)
@@ -120,7 +130,7 @@ function overviewHead(ctx, t, empty) {
 function dash0(ctx, t) {
   overviewHead(ctx, t, true);
   panel(ctx, 381, 191, 1399, 74, 16, { fill: 'rgba(255,45,45,0.05)', stroke: 'rgba(255,45,45,0.25)' }); rr(ctx, 398, 208, 40, 40, 20); ctx.fillStyle = 'rgba(255,45,45,0.12)'; ctx.fill(); ICON(ctx, 'bot', 408, 218, 20, C.red2);
-  txt(ctx, 'Connect your first bot', 452, 218, 15.5, '#fff', 700); txt(ctx, 'Bring your own Discord application. It gets an isolated workspace with its own servers, pages and members.', 452, 240, 13, '#A1A1AA', 500);
+  txt(ctx, 'Connect your first bot', 452, 218, 15.5, '#fff', 700); txt(ctx, 'Bring your own Discord application. It gets its own workspace with servers, pages and members.', 452, 240, 13, '#A1A1AA', 500);
   btn(ctx, 1600, 210, 160, 36, 'Go to Bots', { kind: 'dark', iconR: 'arrow', size: 14 });
   [['Verified members', '0', 'All time', 'users'], ['Verification rate', '—', 'Last 30 days', 'circlecheck'], ['Security events', '0', 'Last 30 days', 'shield'], ['Active bots', '0 / 5', 'Connect one to start', 'bot'], ['Servers', '0', 'No servers yet', 'server']]
     .forEach(([l, v, s, ic], i) => statCard(ctx, 381 + i * 282.4, 290, 270, 126, l, v, s, ic, { a: appear(t, 17.35 + i * 0.05, 0.4) }));
@@ -134,7 +144,7 @@ const STEP_H = [424, 452, 800, 478];
 const stepAt = t => t < B.next1 + 0.05 ? 0 : t < B.next2 + 0.05 ? 1 : t < B.done ? 2 : 3;
 const modalY = h => 562 - h / 2;
 // button rects (page coords) for each step — the cursor aims at these
-const NEXT = s => { const h = STEP_H[s], y = modalY(h); return s === 3 ? [MX + MW - 132, y + h - 58, 116, 38] : s === 2 ? [MX + MW - 172, y + h - 58, 156, 38] : [MX + MW - 128, y + h - 58, 112, 38]; };
+const NEXT = s => { const h = STEP_H[s], y = modalY(h); return s === 3 ? [MX + MW - 132, y + h - 58, 116, 38] : s === 2 ? [MX + MW - 204, y + h - 58, 188, 38] : [MX + MW - 134, y + h - 58, 118, 38]; };
 const ctr = r => [r[0] + r[2] / 2, r[1] + r[3] / 2];
 const aimR = r => [r[0] + r[2] * 0.8, r[1] + r[3] * 0.6];   // lower right of a button, so the cursor never hides its label
 const SCOPES = [['identify', 'Username and avatar'], ['email', 'Email (stored encrypted) and whether it is verified'], ['guilds', 'Servers the member belongs to'], ['guilds.join', 'Add members to servers (migration)'],
@@ -153,7 +163,7 @@ function connectModal(ctx, t) {
   ctx.save(); ctx.globalAlpha *= clamp(op * 1.4) * (1 - cl); const sc = 0.94 + 0.06 * op - 0.03 * cl; ctx.translate(960, 562); ctx.scale(sc, sc); ctx.translate(-960, -562);
   panel(ctx, MX, y, MW, h, 18, { fill: '#0E0E10', stroke: C.line2, shadow: 50 });
   sora(ctx, 21, 700); ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(tr(s === 3 ? 'Bot connected' : 'Connect your Discord bot'), MX + 20, y + 34); ICON(ctx, 'x', MX + MW - 38, y + 24, 18, '#8A8A93');
-  if (s < 3) { txt(ctx, 'Your own application gives the roles in your servers. Every bot gets', MX + 20, y + 66, 14.5, '#A1A1AA', 500); txt(ctx, 'an isolated workspace.', MX + 20, y + 86, 14.5, '#A1A1AA', 500); stepper(ctx, MX + 20, y + 124, s, t); }
+  if (s < 3) { txt(ctx, 'Your own application gives the roles in your servers. Every bot gets', MX + 20, y + 66, 14.5, '#A1A1AA', 500); txt(ctx, 'its own workspace.', MX + 20, y + 86, 14.5, '#A1A1AA', 500); stepper(ctx, MX + 20, y + 124, s, t); }
   ctx.save(); ctx.beginPath(); const ct = s === 3 ? 60 : 140; ctx.rect(MX, y + ct, MW, h - ct); ctx.clip(); const cf = s === 0 ? 1 : E.out(prog(t, ts + 0.05, ts + 0.35)); ctx.globalAlpha *= cf; ctx.translate((1 - cf) * 24, 0);
   const by = y + 160;
   if (s === 0) {
@@ -163,7 +173,7 @@ function connectModal(ctx, t) {
   } else if (s === 1) {
     txt(ctx, 'Bot token', MX + 20, by, 14.5, '#fff', 700); input(ctx, MX + 20, by + 14, MW - 40, 38, typed('MTI5MDQ0NzE4ODM1MjA2NjIxNA.Gx7hQp.aZ', t, B.token[0], B.token[1]), { ph: 'Developer Portal → Bot → Reset Token', monoF: true, dots: true, focus: t < B.secret[0] ? 1 : 0, caret: t < B.secret[0], t, right: 'eye', size: 14 });
     txt(ctx, 'Client secret', MX + 20, by + 76, 14.5, '#fff', 700); input(ctx, MX + 20, by + 90, MW - 40, 38, typed('q7Vd2mKx9LpR4sTw8yZbN3cF', t, B.secret[0], B.secret[1]), { ph: 'Developer Portal → OAuth2 → Client Secret', monoF: true, dots: true, focus: t >= B.secret[0] - 0.05 ? 1 : 0, caret: t >= B.secret[0] - 0.05, t, right: 'eye', size: 14 });
-    ICON(ctx, 'lock', MX + 20, by + 140, 15, C.red2); ['Checked with Discord before saving, encrypted with AES-256-GCM and never', 'shown again — not even to you. Only Owners and Admins can manage them.'].forEach((l, i) => txt(ctx, l, MX + 44, by + 148 + i * 19, 12.5, '#A1A1AA', 500));
+    ICON(ctx, 'lock', MX + 20, by + 140, 15, C.red2); ['Checked with Discord before saving and never', 'shown again — not even to you. Only Owners and Admins can manage them.'].forEach((l, i) => txt(ctx, l, MX + 44, by + 148 + i * 19, 12.5, '#A1A1AA', 500));
   } else if (s === 2) {
     txt(ctx, 'OAuth2 permissions your members grant when they verify. All of them are', MX + 20, by, 14, '#A1A1AA', 500); txt(ctx, 'required: they power roles, migrations, risk indicators and Linked Roles.', MX + 20, by + 20, 14, '#A1A1AA', 500);
     SCOPES.forEach(([sc2, d], i) => { const ry = by + 44 + i * 70, cp = clamp(prog(t, B.scopes[0] + i * 0.1, B.scopes[0] + i * 0.1 + 0.18));
@@ -172,28 +182,28 @@ function connectModal(ctx, t) {
       txt(ctx, 'required', MX + 74 + sw, ry + 23, 11.5, '#8A8A93', 600); fit(ctx, d, MX + 66, ry + 43, MW - 110, 13, '#B4B4BB', 500); });
   } else {
     const k = E.outBack(prog(t, B.done + 0.05, B.done + 0.5), 1.8); ctx.save(); ctx.translate(960, y + 150); ctx.scale(k, k); ctx.beginPath(); ctx.arc(0, 0, 44, 0, 7); ctx.fillStyle = 'rgba(34,197,94,0.12)'; ctx.fill(); ctx.strokeStyle = 'rgba(34,197,94,0.5)'; ctx.lineWidth = 2; ctx.stroke(); checkMark(ctx, 0, 0, 24, C.green, E.out(prog(t, B.done + 0.2, B.done + 0.55)), 4.5); ctx.restore();
-    txt(ctx, `${DEMO.bot} is connected`, 960, y + 230, 21, '#fff', 800, 'center', 'SORA'); txt(ctx, 'Credentials verified with Discord and stored encrypted.', 960, y + 258, 14.5, '#A1A1AA', 500, 'center');
-    [['Token verified with Discord', 0], ['Encrypted with AES-256-GCM', 1], ['7 OAuth2 scopes ready', 2]].forEach(([s2, i]) => { const p = prog(t, B.done + 0.4 + i * 0.12, B.done + 0.7 + i * 0.12); okCircle(ctx, MX + 120, y + 296 + i * 30, 9, p); ctx.save(); ctx.globalAlpha *= clamp(p * 2); txt(ctx, s2, MX + 140, y + 296 + i * 30, 14, '#E4E4E7', 600); ctx.restore(); });
+    txt(ctx, `${DEMO.bot} is connected`, 960, y + 230, 21, '#fff', 800, 'center', 'SORA'); txt(ctx, 'Your bot is verified with Discord and ready to use.', 960, y + 258, 14.5, '#A1A1AA', 500, 'center');
+    [['Token verified with Discord', 0], ['Credentials protected', 1], ['7 OAuth2 scopes ready', 2]].forEach(([s2, i]) => { const p = prog(t, B.done + 0.4 + i * 0.12, B.done + 0.7 + i * 0.12); okCircle(ctx, MX + 120, y + 296 + i * 30, 9, p); ctx.save(); ctx.globalAlpha *= clamp(p * 2); txt(ctx, s2, MX + 140, y + 296 + i * 30, 14, '#E4E4E7', 600); ctx.restore(); });
   }
   ctx.restore();
   // footer
   divider(ctx, MX, MX + MW, y + h - 74); txt(ctx, s === 0 ? 'Cancel' : s === 3 ? '' : 'Back', MX + 36, y + h - 39, 15, '#fff', 700);
   const nr = NEXT(s), lbl = ['Continue', 'Continue', 'Verify & connect', 'Done'][s], tc = [B.next1, B.next2, B.connectBtn, B.close][s], busy = s === 2 && t >= B.busy[0] && t < B.done;
-  if (s === 3) btn(ctx, nr[0] - 150, nr[1], 140, nr[3], 'Add to server', { kind: 'dark', iconR: 'external', size: 14 });
+  if (s === 3) btn(ctx, nr[0] - 180, nr[1], 170, nr[3], 'Add to server', { kind: 'dark', iconR: 'external', size: 14 });
   btn(ctx, ...nr, busy ? '' : lbl, { iconR: s < 2 ? 'arrow' : null, size: 15, prs: press(t, tc), dis: s === 0 && t < B.appid[1] || s === 1 && t < B.secret[1] }); if (busy) spinner(ctx, nr[0] + nr[2] / 2, nr[1] + nr[3] / 2, 9, t);
   ctx.restore();
 }
 function bots(ctx, t) {
   const has = t >= B.card;
   pageBg(ctx); sidebar(ctx, t, 'Bots', { bot: has ? true : 'empty' }); topbar(ctx, ['Dashboard', 'Bots']);
-  pageTitle(ctx, 388, 121, 'Bots', ['Each connected Discord application gets its own isolated workspace with servers, pages,', 'members and rules.'], { kicker: 'INFRASTRUCTURE', size: 32 });
+  pageTitle(ctx, 388, 121, 'Bots', ['Each connected Discord application gets its own workspace with servers, pages,', 'members and rules.'], { kicker: 'INFRASTRUCTURE', size: 32 });
   btn(ctx, 1652, 151, 134, 36, 'Connect bot', { icon: 'plus', size: 14.5, prs: press(t, B.connect) });
   input(ctx, 388, 211, 287, 36, '', { ph: 'Search by name or application ID', icon: 'search', size: 14 });
   ctx.save(); ctx.translate(0, 0); let sx = 1424; rr(ctx, sx, 213, 296, 30, 8); ctx.fillStyle = '#0D0D0F'; ctx.fill(); ['All', 'Online', 'Inactive', 'Disconnected'].forEach((n, i) => { const w = [44, 62, 66, 104][i]; if (!i) { rr(ctx, sx + 4, 216, w, 24, 6); ctx.fillStyle = '#232326'; ctx.fill(); } txt(ctx, n, sx + 4 + w / 2, 228.5, 13, i ? '#8A8A93' : '#fff', i ? 600 : 700, 'center'); sx += w + 6; }); ctx.restore();
   if (!has) {
     rr(ctx, 388, 276, 1400, 330, 18); ctx.setLineDash([6, 6]); ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]);
     rr(ctx, 1058, 340, 60, 60, 18); ctx.fillStyle = 'rgba(255,45,45,0.1)'; ctx.fill(); ICON(ctx, 'bot', 1072, 354, 32, C.red2);
-    txt(ctx, 'No bots connected yet', 1088, 440, 20, '#fff', 800, 'center', 'SORA'); txt(ctx, 'Connect your own Discord application — every bot gets an isolated workspace.', 1088, 472, 15, '#A1A1AA', 500, 'center');
+    txt(ctx, 'No bots connected yet', 1088, 440, 20, '#fff', 800, 'center', 'SORA'); txt(ctx, 'Connect your own Discord application — every bot gets its own workspace.', 1088, 472, 15, '#A1A1AA', 500, 'center');
   } else {
     const p = E.outBack(prog(t, B.card, B.card + 0.45), 1.3); ctx.save(); ctx.globalAlpha *= clamp(p * 1.5); ctx.translate(616, 450); ctx.scale(0.9 + 0.1 * p, 0.9 + 0.1 * p); ctx.translate(-616, -450); botCard(ctx, t, 389, 297); ctx.restore();
   }

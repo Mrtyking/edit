@@ -135,8 +135,9 @@ export function verifyCard(ctx, t, cx, top, { w = 395, R = 10, badge = 0, checks
   ctx.fillStyle = 'rgba(255,255,255,0.07)'; ctx.fillRect(x0, y - 8, iw, 1); y += 8;
   rr(ctx, x0, y, iw, 86, R); ctx.fillStyle = 'rgba(255,255,255,0.025)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.07)'; ctx.stroke();
   CHECKS.forEach(([ic, l], i) => { const ry = y + 19 + i * 24, k = clamp(checks[i]); ICON(ctx, ic, x0 + 12, ry - 7, 14, '#A1A1AA', 1.8); txt(ctx, l, x0 + 34, ry, 13, '#E4E4E7', 600);
-    if (k <= 0) { ctx.save(); ctx.setLineDash([2, 2.4]); ctx.beginPath(); ctx.arc(x0 + iw - 66, ry, 6, 0, 7); ctx.strokeStyle = '#71717A'; ctx.lineWidth = 1.3; ctx.stroke(); ctx.restore(); txt(ctx, 'Pending', x0 + iw - 54, ry, 12, '#8A8A93', 600); }
-    else { okCircle(ctx, x0 + iw - 66, ry, 7, k); ctx.save(); ctx.globalAlpha *= clamp(k * 2); txt(ctx, 'Passed', x0 + iw - 54, ry, 12, C.green, 700); ctx.restore(); } });
+    const stTxt = tr(k <= 0 ? 'Pending' : 'Passed'); font(ctx, 12, k <= 0 ? 600 : 700); const stW = ctx.measureText(stTxt).width, rxRight = x0 + iw - 14, cxIcon = rxRight - stW - 11;
+    if (k <= 0) { ctx.save(); ctx.setLineDash([2, 2.4]); ctx.beginPath(); ctx.arc(cxIcon, ry, 6, 0, 7); ctx.strokeStyle = '#71717A'; ctx.lineWidth = 1.3; ctx.stroke(); ctx.restore(); txt(ctx, stTxt, rxRight, ry, 12, '#8A8A93', 600, 'right'); }
+    else { okCircle(ctx, cxIcon, ry, 7, k); ctx.save(); ctx.globalAlpha *= clamp(k * 2); txt(ctx, stTxt, rxRight, ry, 12, C.green, 700, 'right'); ctx.restore(); } });
   y += 104;
   ICON(ctx, 'activity', x0, y - 7, 14, '#A1A1AA', 1.8); txt(ctx, 'Risk indicator', x0 + 22, y, 13, '#E4E4E7', 600);
   mono(ctx, 12); ctx.textAlign = 'right'; ctx.fillStyle = risk === null ? '#8A8A93' : C.green; ctx.fillText(risk === null ? '— / 100' : '0 / 100', x0 + iw, y + 0.5);
@@ -188,7 +189,7 @@ const TPL = [
 ];
 const MOD = { x: 623, y: 150, w: 674, h: 820 };
 const tplRect = i => [MOD.x + 17 + (i % 3) * 213, MOD.y + 128 + Math.floor(i / 3) * 136, 202, 127];
-const NEWBTN = [1640, 300, 140, 38], CREATE = [MOD.x + MOD.w - 214, MOD.y + MOD.h - 50, 196, 36];
+const NEWBTN = [1640, 300, 140, 38], CREATE = [MOD.x + MOD.w - 230, MOD.y + MOD.h - 50, 212, 36];
 function tplCard(ctx, [x, y, w, h], tp, sel, hov) {
   const [n, d1, d2, [c0, c1, sheen]] = tp;
   rr(ctx, x, y, w, h, 12); ctx.fillStyle = sel ? '#160C0D' : '#111113'; ctx.fill();
@@ -217,7 +218,7 @@ function templateModal(ctx, t) {
   txt(ctx, 'Server', MOD.x + 342, fy, 13.5, '#fff', 700); dropdown(ctx, MOD.x + 342, fy + 14, 314, 34, '', { size: 14 }); serverIcon(ctx, MOD.x + 353, fy + 20, 22);
   ctx.fillStyle = 'rgba(255,255,255,0.1)'; ctx.fillRect(MOD.x + 384, fy + 22, 1, 18); txt(ctx, DEMO.server, MOD.x + 396, fy + 31.5, 14, C.text, 600); chip(ctx, MOD.x + 620, fy + 21, '2,418', '#A1A1AA', { size: 10.5, h: 20, align: 'right' });
   divider(ctx, MOD.x, MOD.x + MOD.w, MOD.y + MOD.h - 66, 0.08);
-  txt(ctx, 'Cancel', CREATE[0] - 66, CREATE[1] + 18, 15, '#fff', 700);
+  txt(ctx, 'Cancel', CREATE[0] - 18, CREATE[1] + 18, 15, '#fff', 700, 'right');
   const busy = t >= P.create + 0.05; btn(ctx, ...CREATE, busy ? '' : 'Create and open editor', { icon: 'file', size: 14.5, prs: press(t, P.create) }); if (busy) spinner(ctx, CREATE[0] + CREATE[2] / 2, CREATE[1] + CREATE[3] / 2, 9, t);
   ctx.restore();
 }
@@ -227,7 +228,7 @@ function pages(ctx, t) {
   pageTitle(ctx, 381, 318, 'Verification pages', 'Each server uses one fully custom page: brand, design, components, type, animations and messages.', { size: 30 });
   btn(ctx, ...NEWBTN, 'New page', { icon: 'plus', size: 14.5, prs: press(t, P.newBtn) });
   input(ctx, 381, 392, 287, 36, '', { ph: 'Search pages', icon: 'search', size: 14 });
-  let sx = 1532; rr(ctx, sx, 395, 248, 30, 8); ctx.fillStyle = '#0D0D0F'; ctx.fill(); [['All', 0, 50], ['Published', 0, 92], ['Drafts', 0, 92]].forEach(([n, c, w], i) => { if (!i) { rr(ctx, sx + 4, 398, w, 24, 6); ctx.fillStyle = '#232326'; ctx.fill(); } txt(ctx, `${n} ${c}`, sx + 4 + w / 2, 410.5, 13, i ? '#8A8A93' : '#fff', i ? 600 : 700, 'center'); sx += w + 6; });
+  let sx = 1510; rr(ctx, sx, 395, 270, 30, 8); ctx.fillStyle = '#0D0D0F'; ctx.fill(); [['All', 0, 62], ['Published', 0, 100], ['Drafts', 0, 96]].forEach(([n, c, w], i) => { if (!i) { rr(ctx, sx + 4, 398, w, 24, 6); ctx.fillStyle = '#232326'; ctx.fill(); } txt(ctx, `${tr(n)} ${c}`, sx + 4 + w / 2, 410.5, 13, i ? '#8A8A93' : '#fff', i ? 600 : 700, 'center'); sx += w + 4; });
   rr(ctx, 381, 452, 1399, 400, 18); ctx.setLineDash([6, 6]); ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]);
   rr(ctx, 1050, 540, 60, 60, 18); ctx.fillStyle = 'rgba(255,45,45,0.1)'; ctx.fill(); ICON(ctx, 'layout', 1064, 554, 32, C.red2);
   txt(ctx, 'No pages yet', 1080, 640, 20, '#fff', 800, 'center', 'SORA'); txt(ctx, 'Start from one of 40 presets and make it yours.', 1080, 672, 15, '#A1A1AA', 500, 'center');
@@ -262,7 +263,7 @@ function editor(ctx, t) {
   const g = ctx.createRadialGradient(938, PH + 40, 0, 938, PH + 40, 700); g.addColorStop(0, 'rgba(160,10,16,0.35)'); g.addColorStop(1, 'rgba(60,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(272, 56, 1332, PH - 56);
   // the page on the canvas (desktop ↔ phone)
   const dk = devK(t), fw = lerp(FR.w, 430, dk), fh = lerp(FR.h, 930, dk), fx = 938 - fw / 2, fy = FR.y + (FR.h - fh) / 2, fr = lerp(12, 44, dk);
-  mono(ctx, 12); ctx.fillStyle = '#6B6B73'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(`nova arcade verification · ${dk > 0.5 ? 'phone' : 'desktop'}`, 434, 98); ctx.textAlign = 'right'; ctx.fillText(`${dk > 0.5 ? '390' : '1180'}px · 86%`, 1441, 98);
+  mono(ctx, 12); ctx.fillStyle = '#6B6B73'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(ES ? `verificación nova arcade · ${dk > 0.5 ? 'móvil' : 'escritorio'}` : `nova arcade verification · ${dk > 0.5 ? 'phone' : 'desktop'}`, 434, 98); ctx.textAlign = 'right'; ctx.fillText(`${dk > 0.5 ? '390' : '1180'}px · 86%`, 1441, 98);
   ctx.save(); rr(ctx, fx, fy, fw, fh, fr); ctx.clip();
   const ak = E.inOut(prog(t, ED.aurora, ED.aurora + 0.8)); auroraBg(ctx, t, fx, fy, fw, fh, ak);
   const bk = E.outQuint(prog(t, ED.drag[1], ED.drag[1] + 0.35)), H = cardH(bk), top = fy + fh / 2 - H / 2 + 6;
@@ -306,9 +307,9 @@ function editor(ctx, t) {
   rr(ctx, 1010, 12, 86, 30, 8); ctx.fillStyle = '#121214'; ctx.fill(); ctx.strokeStyle = C.line; ctx.stroke(); const di = dk > 0.5 ? 2 : 0; rr(ctx, DEV[di] - 13, 15, 26, 24, 6); ctx.fillStyle = '#26262A'; ctx.fill();
   ['monitor', 'tablet', 'smartphone'].forEach((ic, i) => ICON(ctx, ic, DEV[i] - 8, 19, 16, i === di ? '#fff' : '#71717A', 1.8));
   ICON(ctx, 'minus', 1114, 19, 16, '#8A8A93'); txt(ctx, '86%', 1161, 27.5, 12.5, '#A1A1AA', 600, 'center', 'JBM'); ICON(ctx, 'plus', 1194, 19, 16, '#8A8A93');
-  rr(ctx, 1228, 12, 154, 30, 8); ctx.fillStyle = '#121214'; ctx.fill(); ctx.strokeStyle = C.line; ctx.stroke(); ICON(ctx, 'locate', 1238, 19, 15, C.red2); txt(ctx, 'Before verifying', 1260, 27.5, 13, '#E4E4E7', 600); ICON(ctx, 'chevD', 1360, 21, 12, '#8A8A93');
-  ['columns', 'sparkles', 'maximize', 'clock', 'code'].forEach((ic, i) => ICON(ctx, ic, 1398 + i * 34, 19, 16, '#8A8A93', 1.8));
-  btn(ctx, 1584, 12, 104, 32, 'Preview', { kind: 'dark', icon: 'eye', size: 13.5 }); btn(ctx, 1698, 12, 88, 32, 'Save', { kind: 'dark', icon: 'save', size: 13.5 });
+  rr(ctx, 1212, 12, 174, 30, 8); ctx.fillStyle = '#121214'; ctx.fill(); ctx.strokeStyle = C.line; ctx.stroke(); ICON(ctx, 'locate', 1222, 19, 15, C.red2); txt(ctx, 'Before verifying', 1244, 27.5, 13, '#E4E4E7', 600); ICON(ctx, 'chevD', 1368, 21, 12, '#8A8A93');
+  ['columns', 'sparkles', 'maximize', 'clock', 'code'].forEach((ic, i) => ICON(ctx, ic, 1396 + i * 33, 19, 16, '#8A8A93', 1.8));
+  btn(ctx, 1568, 12, 120, 32, 'Preview', { kind: 'dark', icon: 'eye', size: 13.5 }); btn(ctx, 1696, 12, 88, 32, 'Save', { kind: 'dark', icon: 'save', size: 13.5 });
   const busy = t >= ED.publish + 0.05 && t < ED.publish + 0.45; btn(ctx, ...PUB, busy ? '' : 'Publish', { icon: 'rocket', size: 13.5, prs: press(t, ED.publish), r: 8 }); if (busy) spinner(ctx, PUB[0] + PUB[2] / 2, 28, 8, t);
   rr(ctx, 1884, 12, 24, 32, 8); ctx.fillStyle = '#B8141C'; ctx.fill(); ICON(ctx, 'chevD', 1889, 22, 13, '#fff');
   // the dragged Badge tile follows the cursor
@@ -328,7 +329,7 @@ function appearanceFrame(ctx, t, sub) {
   rr(ctx, 381, 141, 406, 32, 9); ctx.fillStyle = '#0D0D0F'; ctx.fill(); ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.stroke();
   SUBT.forEach(([n, x, w], i) => { const on = i === sub; if (on) { rr(ctx, x, 145, w, 24, 7); ctx.fillStyle = '#26262A'; ctx.fill(); } txt(ctx, n, x + w / 2, 157.5, 13.5, on ? '#fff' : '#8A8A93', on ? 700 : 600, 'center'); });
 }
-const SAVE_TPL = [1643, 190, 137, 28], CHAN = [1083, 245, 472, 32], PUBL = [1564, 245, 205, 32], VERIF = [1083, 316, 486, 32], DATE_T = [990, 722, 32, 18];
+const SAVE_TPL = [1637, 190, 143, 28], CHAN = [1083, 245, 456, 32], PUBL = [1549, 245, 220, 32], VERIF = [1083, 316, 486, 32], DATE_T = [990, 722, 32, 18];
 const IMG_IN = [724, 662, 310, 30], TITLE_IN = [401, 412, 480, 32], DESC_IN = [401, 480, 633, 63];
 const vItemY = i => VERIF[1] + 38 + 5 + 36 * i + 17, cItemY = i => CHAN[1] + 38 + 5 + 36 * i + 17;
 function embedEditor(ctx, t) {
@@ -357,7 +358,7 @@ function embedEditor(ctx, t) {
   if (linkOn) { ICON(ctx, 'link', 401, 1016, 15, C.red2); txt(ctx, 'Verify  →  verification page of Nova Arcade', 424, 1024, 14, C.text, 600); } else txt(ctx, 'No buttons.', 401, 1023, 14, '#8A8A93', 500);
   // right: preview tools
   rr(ctx, 1073, 189, 146, 30, 8); ctx.fillStyle = '#0D0D0F'; ctx.fill(); ctx.strokeStyle = C.line; ctx.stroke(); rr(ctx, 1076, 192, 80, 24, 6); ctx.fillStyle = '#26262A'; ctx.fill(); txt(ctx, 'Preview', 1116, 204.5, 13, '#fff', 700, 'center'); txt(ctx, 'JSON', 1187, 204.5, 13, '#8A8A93', 600, 'center');
-  mono(ctx, 11.5); ctx.fillStyle = '#8A8A93'; ctx.textAlign = 'right'; ctx.fillText(`${title.length + desc.length}/6000 characters`, 1632, 204);
+  mono(ctx, 11.5); ctx.fillStyle = '#8A8A93'; ctx.textAlign = 'right'; ctx.fillText(`${title.length + desc.length}/6000 ${ES ? 'caracteres' : 'characters'}`, 1626, 204);
   btn(ctx, ...SAVE_TPL, 'Save template', { icon: 'save', size: 13, prs: press(t, EM.saveTpl), r: 7 });
   panel(ctx, 1072, 233, 708, 152, 16);
   const chOpen = t >= EM.chanOpen && t < EM.chanPick + 0.15, chosen = t >= EM.chanPick;
@@ -365,7 +366,7 @@ function embedEditor(ctx, t) {
   btn(ctx, ...PUBL, 'Publish (saved version)', { kind: chosen ? 'red' : 'dark', icon: 'send', size: 13, prs: press(t, EM.publish), glow: 0.35 });
   txt(ctx, 'Verification', 1083, 304, 12, '#8A8A93', 600); txt(ctx, 'Button text', 1577, 304, 12, '#8A8A93', 600);
   const vOpen = t >= EM.verifOpen && t < EM.verifPick + 0.15; dropdown(ctx, ...VERIF, linkOn ? 'Link to the verification page' : 'No verification', { open: vOpen ? 1 : 0, size: 13.5 });
-  input(ctx, 1577, 316, 192, 32, linkOn ? 'Verify' : '', { ph: 'Verify', size: 13.5 });
+  input(ctx, 1577, 316, 192, 32, linkOn ? tr('Verify') : '', { ph: 'Verify', size: 13.5 });
   txt(ctx, "Adds a button that opens this server's verification page, with every security check.", 1083, 366, 11.5, '#71717A', 500);
   // right: the Discord preview
   const eh = embedH({ img, btnK, date: dateK }), ph = 446 - 401 + eh + 22;
@@ -382,7 +383,7 @@ function embedEditor(ctx, t) {
 const FIELDS = [['User', 'Mention and Discord ID'], ['Client IP', 'Connection IP, hidden by default'], ['Network', 'Provider and connection type'], ['Country', 'Country of the IP'], ['City', 'Approximate city'],
   ['Email', 'Email address on Discord'], ['Connection', 'Type and VPN signal'], ['Account age', 'Age of the Discord account'], ['Device', 'Browser and system']];
 const FY0 = 646, FROW = 54, fRow = i => FY0 + i * FROW;
-const T_SPOIL = [955, fRow(1) + 15, 28, 16], T_INLINE = [870, fRow(3) + 15, 28, 16], T_EMAIL = [436, fRow(5) + 15, 32, 18];
+const T_SPOIL = [955, fRow(1) + 15, 28, 16], T_INLINE = [850, fRow(3) + 15, 28, 16], T_EMAIL = [436, fRow(5) + 15, 32, 18];
 const SAVE_L = [1693, 222, 87, 30], TEST_L = [1562, 222, 122, 30];
 function logcfg(ctx, t) {
   appearanceFrame(ctx, t, t >= LG.tab ? 1 : 0);
@@ -394,7 +395,7 @@ function logcfg(ctx, t) {
   txt(ctx, 'Color (verified)', 724, 282, 13.5, '#fff', 700); rr(ctx, 724, 297, 34, 32, 7); ctx.fillStyle = '#2FD39A'; ctx.fill(); input(ctx, 766, 296, 269, 34, '#2fd39a', { monoF: true, size: 13 });
   txt(ctx, 'Review uses amber, blocked and failed use red.', 724, 343, 11, '#71717A', 500);
   txt(ctx, 'Send when', 401, 370, 13.5, '#fff', 700); let cx = 401; ['Verified', 'Review', 'Blocked', 'Failed'].forEach(n => { cx += chip(ctx, cx, 383, n, C.red2, { size: 12.5, h: 26, fill: 0.1 }) + 8; });
-  txt(ctx, 'Title', 401, 430, 13.5, '#fff', 700); input(ctx, 401, 444, 634, 32, '{username} verified in {server}', { size: 13.5 });
+  txt(ctx, 'Title', 401, 430, 13.5, '#fff', 700); input(ctx, 401, 444, 634, 32, tr('{username} verified in {server}'), { size: 13.5 });
   txt(ctx, 'Description', 401, 492, 13.5, '#fff', 700); input(ctx, 401, 506, 310, 30, '{outcome}', { size: 13.5 });
   txt(ctx, 'Footer', 724, 492, 13.5, '#fff', 700); input(ctx, 724, 506, 311, 30, 'NexOAuth2 • ID: {id} • {site} • {timestamp}', { size: 12.5 });
   // fields
@@ -404,9 +405,9 @@ function logcfg(ctx, t) {
     ICON(ctx, 'grip', 410, ry + 16, 16, '#52525B'); toggle(ctx, 436, ry + 15, on, { w: 32, h: 18 });
     ctx.save(); ctx.globalAlpha *= 0.5 + 0.5 * on; txt(ctx, n, 480, ry + 17, 14, '#fff', 700); txt(ctx, d, 480, ry + 35, 11.5, '#8A8A93', 500); ctx.restore();
     const inl = i === 3 || i === 4 ? il : i === 2 || i === 6 ? 1 : 0, spo = i === 1 ? sp : i === 5 ? 1 : 0;
-    toggle(ctx, 870, ry + 15, inl, { w: 28, h: 16 }); txt(ctx, 'Inline', 904, ry + 23, 12, '#A1A1AA', 600); toggle(ctx, 955, ry + 15, spo, { w: 28, h: 16 }); txt(ctx, 'Spoiler', 989, ry + 23, 12, '#A1A1AA', 600); });
+    toggle(ctx, 850, ry + 15, inl, { w: 28, h: 16 }); txt(ctx, 'Inline', 884, ry + 23, 12, '#A1A1AA', 600); toggle(ctx, 955, ry + 15, spo, { w: 28, h: 16 }); txt(ctx, 'Spoiler', 989, ry + 23, 12, '#A1A1AA', 600); });
   // right: preview
-  dropdown(ctx, 1072, 222, 262, 30, `Preview: ${DEMO.user} (Verified)`, { size: 12.5 });
+  dropdown(ctx, 1072, 222, 326, 30, `Preview: ${DEMO.user} (Verified)`, { size: 12.5 });
   ICON(ctx, 'undo', 1436, 229, 15, '#A1A1AA'); txt(ctx, 'Reset', 1456, 237, 13, '#E4E4E7', 600);
   btn(ctx, ...TEST_L, 'Send test', { kind: 'dark', icon: 'send', size: 13, prs: press(t, LG.test) }); btn(ctx, ...SAVE_L, 'Save', { icon: 'save', size: 13, prs: press(t, LG.save) });
   rr(ctx, 1072, 266, 708, 864, 16); ctx.fillStyle = DC.bg; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.stroke();

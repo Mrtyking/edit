@@ -72,6 +72,7 @@ export function btn(ctx, x, y, w, h, label, { kind = 'red', icon = null, iconR =
   ctx.restore();
 }
 export function input(ctx, x, y, w, h, value, { ph = '', monoF = false, focus = 0, caret = false, t = 0, size = 15, icon = null, dots = false, r = 8, right = null } = {}) {
+  ph = tr(ph);
   rr(ctx, x, y, w, h, r); ctx.fillStyle = '#0D0D0F'; ctx.fill();
   rr(ctx, x + 0.5, y + 0.5, w - 1, h - 1, r); ctx.strokeStyle = focus > 0 ? rgba(C.red, 0.35 + 0.35 * focus) : C.line2; ctx.lineWidth = focus > 0 ? 1.5 : 1; ctx.stroke();
   if (focus > 0) { ctx.save(); ctx.globalAlpha = 0.18 * focus; rr(ctx, x - 3, y - 3, w + 6, h + 6, r + 3); ctx.strokeStyle = C.red; ctx.lineWidth = 3; ctx.stroke(); ctx.restore(); }
@@ -228,7 +229,7 @@ export function pageTitle(ctx, x, y, title, desc, { kicker = null, size = 30 } =
 export function statCard(ctx, x, y, w, h, lbl, value, sub, icon, { a = 1, subColor = '#8A8A93', spark = null } = {}) {
   ctx.save(); ctx.globalAlpha *= a; panel(ctx, x, y, w, h, 16, { fill: '#0E0E10' });
   txt(ctx, lbl, x + 18, y + 30, 13.5, '#9A9AA3', 600); rr(ctx, x + w - 46, y + 14, 30, 30, 15); ctx.fillStyle = 'rgba(255,45,45,0.1)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,45,45,0.25)'; ctx.lineWidth = 1; ctx.stroke(); ICON(ctx, icon, x + w - 39, y + 21, 16, C.red2, 1.9);
-  sora(ctx, 30, 700); ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(value, x + 18, y + 70);
+  sora(ctx, 30, 700); ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(tr(value), x + 18, y + 70);
   txt(ctx, sub, x + 18, y + 102, 12.5, subColor, 600);
   if (spark) { ctx.beginPath(); spark.forEach((v, i) => { const px = x + w - 110 + i * (90 / (spark.length - 1)), py = y + h - 22 - v * 26; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }); ctx.strokeStyle = C.red; ctx.lineWidth = 1.8; ctx.stroke(); }
   ctx.restore();

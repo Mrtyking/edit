@@ -1,1 +1,1 @@
-2 dic 2026 - v21.0: versión completa en español (?lang=es + stems/mix_es.wav + nexoauth2_promo_es_1080p_ultra.mp4) con interfaz localizada, locución femenina en español sincronizada sobre MONTAGEM ALQUIMIA en 4 actos, eliminación de subtítulos inferiores superpuestos (CAPS) y selector de idioma en hacer_video.cmd
+2 dic 2026 - v21.1: guion de voz sin raid ni cifrado (ES e EN), textos y desbordes corregidos en español, fila de Zona de peligro alineada
