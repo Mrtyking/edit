@@ -9,7 +9,8 @@ export const OUTRO = 91.25;                       // the end card starts leaving
 export const U = { dot: 0.30, open: 0.46, key0: 0.98, keyStep: 0.105, enter: 2.05, morph: 2.16, press: 3.95, done: 4.30 };
 const NAME = 'roniel227';
 const K = 0.72;                                   // size of the credits block
-let AVATAR = null, BANNER = null;
+let AVATAR = null, BANNER = null, TAGICON = null;
+export const setTagIcon = img => { TAGICON = img; };
 export const setAvatar = img => { AVATAR = img; };
 export const setBanner = img => { BANNER = img; };
 const LAYER = document.createElement('canvas');
@@ -150,7 +151,7 @@ export function drawOutro(x, t, px) {
       txt(x, 'https://nexoauth2.com/', 22, 24, 19, '#ECECEF', 600); x.restore();
     }
     enter(T + 0.56, 24, () => txt(x, '! RONIEL !57', CX + 48, CY + 292, 40, '#F7F5F6', 800, 'left', 'SORA'));
-    enter(T + 0.64, 22, () => { const w = txt(x, 'roniel227  •  gg.mafiachinactr', CX + 48, CY + 332, 20, '#C9C9D1', 600); rr(x, CX + 62 + w, CY + 317, 82, 31, 9); x.fillStyle = '#222228'; x.fill(); ICON(x, 'sparkles', CX + 72 + w, CY + 323, 19, '#FF7AA8', 2.1); txt(x, 'MFC', CX + 98 + w, CY + 333, 16, '#ECECEF', 800); });
+    enter(T + 0.64, 22, () => { const w = txt(x, 'roniel227  •  gg.mafiachinactr', CX + 48, CY + 332, 20, '#C9C9D1', 600); rr(x, CX + 62 + w, CY + 317, 82, 31, 9); x.fillStyle = '#222228'; x.fill(); if (TAGICON) { x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(TAGICON, CX + 69 + w, CY + 320, 25, 25); } else ICON(x, 'sparkles', CX + 72 + w, CY + 323, 19, '#FF7AA8', 2.1); txt(x, 'MFC', CX + 98 + w, CY + 333, 16, '#ECECEF', 800); });
     const badge = spring((u - T - 0.84) * 1.3);
     if (badge > 0.01) {
       font(x, 17, 800); const tag = 'VIDEO EDITOR', tw = x.measureText(tag).width + 66, bx2 = CX + CW - 44 - tw;

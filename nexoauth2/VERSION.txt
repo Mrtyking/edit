@@ -1,1 +1,1 @@
-2 dic 2026 - v24.1: voces finales y mezcla de 97.50s (en-US-AvaNeural + MONTAGEM ALQUIMIA sin choques vocales) sincronizadas con la nueva cápsula nexoauth2.com y los créditos interactivos de roniel227 en Discord
+2 dic 2026 - v24.3: guion comercial atractivo sin tecnicismos en inglés (mix.wav 97.5s) y español (mix_es.wav 91.0s), incluyendo los arreglos visuales de v24.2 (mfc.png + intro ripple) y los créditos de roniel227

@@ -8,7 +8,7 @@ import { C, E, clamp, lerp, prog, hash, rr, rgba, font, sora, txt, spaced, ICON,
 import { btn } from './ui.js';
 import { searchDraw, SW, SH } from './search.js';
 import { drawPricing } from './pricing.js';
-import { drawOutro, endCardWithExit, setAvatar, setBanner } from './outro.js';
+import { drawOutro, endCardWithExit, setAvatar, setBanner, setTagIcon } from './outro.js';
 import { drawEndCard } from './endcard.js';
 import { IW, IH, IT, drawLockupPanel, drawPromptPanel, createIntroRig, getIntroCameraKeys } from './intro.js';
 
@@ -439,6 +439,7 @@ async function decodeGif(buf) {
   const lg = await load('assets/logo.png'); if (lg) setLogo(lg);
   const av = await load('assets/avatar.png'); if (av) setAvatar(av);
   const bnr = await load('assets/banner.png'); if (bnr) setBanner(bnr);
+  const mfc = await load('assets/mfc.png'); if (mfc) setTagIcon(mfc);
   // the embed GIF (optional, assets/embed.gif): every frame decoded once, already composited, with its own delay
   let embedGif = null; try { const r = await fetch('assets/embed.gif'); if (r.ok && 'ImageDecoder' in window) embedGif = await decodeGif(await r.arrayBuffer()); } catch (e) { console.warn('embed.gif:', e.message); }
   setImages({ logo: lg, embedGif });

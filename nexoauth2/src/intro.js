@@ -364,7 +364,7 @@ export function drawLockupPanel(ctx, t) {
       const px = lerp(from(i), finalX, splitP);
 
       const distFromCenter = Math.abs(i - 2);
-      const cool = E.inOut(prog(t, IT.pillCool + distFromCenter * 0.082, IT.pillCool + 0.30 + distFromCenter * 0.082));
+      const c0 = (ES ? IT.pillCool : 1.43) + distFromCenter * (ES ? 0.082 : 0.075), cool = E.inOut(prog(t, c0, c0 + (ES ? 0.30 : 0.28)));
       const heat = 1.0 - cool;
 
       const isHero = i === 2; // "Verify"
@@ -372,13 +372,17 @@ export function drawLockupPanel(ctx, t) {
       const prs = isHero && t >= IT.pillClick && t < IT.pillClick + 0.20
         ? Math.sin(((t - IT.pillClick) / 0.20) * Math.PI)
         : 0;
-      const hover = isHero && t >= 2.18 ? prog(t, 2.18, 2.42) : 0;
+      const hover = isHero && t >= (ES ? 2.18 : 1.98) ? prog(t, ES ? 2.18 : 1.98, ES ? 2.42 : 2.30) : 0;
 
       ctx.save();
       const sc = lerp(0.74, 1.0, clamp(pop)) * (1 - 0.06 * prs + 0.028 * clickWave);
       ctx.translate(px + PILL_W / 2, py + PILL_H / 2);
       ctx.scale(sc, sc);
       ctx.translate(-(px + PILL_W / 2), -(py + PILL_H / 2));
+      if (!ES) {   // a ripple lifts each pill as it turns, then the row keeps drifting closer
+        const hop = Math.sin(Math.PI * prog(t, c0 - 0.02, c0 + 0.40)), near = 1 + 0.034 * E.inOut(prog(t, 1.55, 2.80));
+        ctx.translate(960, LK.cy); ctx.scale(near, near); ctx.translate(-960, -LK.cy - 17 * hop);
+      }
       ctx.globalAlpha *= clamp(pop * 2.2);
       if (!ES && !isHero) { const leave = E.inOut(prog(t, 2.56, 2.81)); ctx.translate((i - 2) * 120 * leave, 0); ctx.globalAlpha *= 1 - leave; }
 
@@ -461,8 +465,9 @@ export function drawLockupPanel(ctx, t) {
     ctx.restore();
 
     // ---- 5. Crisp Hand Pointer Rising & Clicking Center "Verify" Pill
-    if (t >= IT.handIn[0]) {
-      const hp = E.outQuint(prog(t, IT.handIn[0], IT.handIn[1]));
+    const hin = ES ? IT.handIn : [1.68, 2.28];
+    if (t >= hin[0]) {
+      const hp = E.outQuint(prog(t, hin[0], hin[1]));
       const hx = lerp(986, 966, hp);
       const hy = lerp(742, LK.cy + 25, hp);
       const prs = t >= IT.pillClick && t < IT.pillClick + 0.20
